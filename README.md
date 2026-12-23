@@ -81,6 +81,14 @@ Alle spellen voor twee zijn coöperatief: jullie spelen als team, verdienen same
 - Woordenlijsten om de woorden van de spellen vooraf te bekijken.
 - Overal een terugknop; op Android werkt ook de terugknop van de telefoon.
 
+## Grote woordenbank (versie 9)
+`js/data-woorden.js` bevat ruim 3.100 Spaans-Nederlandse woorden in 25 categorieën, plus extra Nederlandse woorden. De spellen gebruiken die samen met de bestaande lijsten:
+- Woorden uitleggen: ruim 3.300 woorden · Wie ben ik?: ruim 2.100 · Galgje en Tekenen in het Nederlands: ruim 2.100 · Spaans voor beginners: ruim 2.500.
+- Hoger of lager: 348 hoogtes en jaartallen · Samen schatten: bijna 390 vragen · Hoe goed ken je elkaar?: 180 vragen.
+- Reisquiz: 154 vragen, plus 'raad de plek'- en hoogtevragen en vragen uit je eigen schema.
+- Weetjesquiz: nieuwe editie 'Hoogtes & jaartallen' met steeds nieuwe combinaties.
+- Nieuwe woorden en vragen komen eerst: pas als alles een keer langs is geweest, begint het opnieuw.
+
 ## Bronnen en licenties
 - Vlaggen: [flag-icons](https://github.com/lipis/flag-icons) (MIT).
 - Landnamen: [i18n-iso-countries](https://github.com/michaelwittig/node-i18n-iso-countries) (MIT).

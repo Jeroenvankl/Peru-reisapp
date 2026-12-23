@@ -1301,17 +1301,26 @@ function bingoTap(d) {
 
 /* ---------- spelletjes voor twee op één telefoon ---------- */
 /* quizvragen uit de edities, zonder herhaling tot alles gehad is */
-const QUIZ_EDS = [["mix", "Alles door elkaar"], ["peru", "Peru"], ["zam", "Zuid-Amerika"], ["taal", "Spaans & taal"], ["woord", "Woordjes"]];
+const QUIZ_EDS = [["mix", "Alles door elkaar"], ["peru", "Peru"], ["zam", "Zuid-Amerika"], ["taal", "Spaans & taal"], ["woord", "Woordjes"], ["hl", "Hoogtes & jaartallen"]];
+function hlQuizQ() {
+  const yr = Math.random() < .5, items = yr ? HL_ED.jaar.items : HL_ED.hoogte.items.filter(x => x[1] > 50);
+  let four = [];
+  for (let t = 0; t < 80; t++) { four = shuffle(items).slice(0, 4); const v = four.map(x => x[1]).sort((a, b) => a - b); if (new Set(four.map(x => x[0])).size === 4 && v.every((x, i) => i === 0 || (yr ? x - v[i - 1] >= 5 : x / v[i - 1] >= 1.1))) break; }
+  const best = four.reduce((a, b) => yr ? (b[1] < a[1] ? b : a) : (b[1] > a[1] ? b : a));
+  const sorted = four.slice().sort((a, b) => yr ? a[1] - b[1] : b[1] - a[1]);
+  return { q: yr ? "Wat gebeurde het eerst?" : "Wat is het hoogst?", opts: four.map(x => x[0]), right: best[0], fact: sorted.map(x => `${x[0]}: ${yr ? x[1] : "± " + fmtN(x[1]) + " m"}`).join(" · "), kind: yr ? "Tijdlijn" : "Hoogtes" };
+}
 const quizCount = () => Object.values(QUIZ_ED).reduce((a, e) => a + e.q.length, 0);
 function vocabQ() {
-  const deck = Object.keys(DECKS).flatMap(deckItems).filter(x => tokens(x.es).length <= 5), it = pick(deck);
+  const deck = Math.random() < .7 ? LEX.filter(x => lexPlain(x.es) && lexPlain(x.nl)) : Object.keys(DECKS).flatMap(deckItems).filter(x => tokens(x.es).length <= 5), it = pick(deck);
   return { q: `Wat betekent: “${it.es}”?`, say: it.es, opts: [it.nl, ...shuffle(deck.filter(x => x.nl !== it.nl)).slice(0, 3).map(x => x.nl)], right: it.nl, kind: "Woordjes" };
 }
 function drawQuiz(ed, n) {
   const out = [];
   for (let i = 0; i < n; i++) {
-    let e = ed === "mix" ? pick(["peru", "zam", "taal", "woord"]) : ed;
+    let e = ed === "mix" ? pick(["peru", "zam", "taal", "woord", "hl"]) : ed;
     if (e === "woord") { out.push(vocabQ()); continue; }
+    if (e === "hl") { out.push(hlQuizQ()); continue; }
     const list = QUIZ_ED[e].q, seen = new Set(S.seenQ[e] || []);
     let free = list.map((_, j) => j).filter(j => !seen.has(j) && !out.some(o => o.ed === e && o.j === j));
     if (!free.length) { S.seenQ[e] = []; free = list.map((_, j) => j).filter(j => !out.some(o => o.ed === e && o.j === j)); }
@@ -1334,7 +1343,15 @@ function wordPool(cat) {
   const seen = new Set(), all = [...Object.values(WORDS_ED).flatMap(c => c.w.map(x => ({ es: x[0], nl: x[1] }))), ...extra];
   return all.filter(x => { const k = norm(x.es); if (seen.has(k)) return false; seen.add(k); return true; });
 }
-const hangable = cat => wordPool(cat).filter(x => /^[a-záéíóúüñ]{4,12}$/i.test(x.es));
+/* nieuwe woorden en vragen eerst: pas als alles een keer langs is geweest, begint het opnieuw */
+function freshOrder(key, arr, idf) {
+  S.seenW = S.seenW || {}; let seen = new Set(S.seenW[key] || []);
+  let fresh = arr.filter(x => !seen.has(idf(x)));
+  if (!fresh.length) { S.seenW[key] = []; seen = new Set(); fresh = arr; }
+  return [...shuffle(fresh), ...shuffle(arr.filter(x => seen.has(idf(x))))];
+}
+function markSeen(key, id) { if (!key) return; S.seenW = S.seenW || {}; const a = S.seenW[key] = S.seenW[key] || []; if (!a.includes(id)) { a.push(id); save(); } }
+const hangable = cat => wordPool(cat).map(x => ({ es: lexArt(x.es), nl: x.nl })).filter(x => /^[a-záéíóúüñ]{4,12}$/i.test(x.es));
 const DUELS = [
   { id: "reisq", t: "Reisquiz", d: "Vragen over de plek van vandaag", c: "var(--green)" },
   { id: "teken", t: "Tekenen en raden", d: "Teken met je vinger, de ander raadt", c: "var(--orange)" },
@@ -1453,7 +1470,7 @@ function whoRun() {
   R.timer = setInterval(() => { const left = Math.max(0, dur - (Date.now() - R.t0)); const t = $("wt"), b = $("wbar"); if (t) t.textContent = Math.ceil(left / 1000); if (b) b.style.width = (left / dur * 100) + "%"; if (left <= 0) whoStop(); }, 100);
 }
 function whoWord() {
-  const w = R.words[R.wi % R.words.length], p = curP(), dur = (R.sec || 90) * 1000, left = Math.max(0, dur - (Date.now() - R.t0));
+  const w = R.words[R.wi % R.words.length], p = curP(), dur = (R.sec || 90) * 1000, left = Math.max(0, dur - (Date.now() - R.t0)); markSeen(R.seenKey, w.es);
   stage.innerHTML = `<div class="stagetop"><button class="x" data-act="close" aria-label="Terug">${BACKI}</button><span class="pchip" style="background:${p.c};color:${ink(p.c)}">${esc(p.name)} raadt</span>${R.clock ? `<div class="bar xp" style="flex:1"><span id="wbar" style="width:${left / dur * 100}%;transition:none"></span></div><div class="timer" id="wt">${Math.ceil(left / 1000)}</div>` : `<div style="flex:1"></div><span class="small muted">Woord ${R.shown + 1} van ${WHO_N}</span>`}</div>
   <div class="qwrap" style="text-align:center"><div class="small muted">Lees dit niet voor! Antwoord alleen met ja of nee. Geraden: <b>${R.got}</b></div>
     <div class="wordcard pop"><div class="w">${esc(w.es)}</div><div class="muted">${esc(w.nl)}</div></div>
@@ -1614,19 +1631,19 @@ function duelStart(first) {
   R.turn = first; R.first = first;
   if (R.g === "quiz") { R.qs = drawQuiz(R.mode || "mix", (R.rounds || 4) * 3); R.i = 0; return coopGo(`${R.qs.length} vragen. Lees om de beurt voor en kies samen het antwoord.${R.clock ? " Je hebt 15 seconden per vraag." : " Neem de tijd."}`); }
   if (R.g === "reisq") { R.qs = reisQs(); R.i = 0; return coopGo(`${R.qs.length} vragen over ${esc(R.qs[0] ? [...new Set(R.qs.map(q => q.kind))].slice(0, 3).join(", ") : "Peru")}${new Set(R.qs.map(q => q.kind)).size > 3 ? " en meer" : ""}. Overleg samen.`, "Reisquiz"); }
-  if (R.g === "pasalo") { R.words = shuffle(wordPool(R.cat === "alles" ? null : R.cat)); R.wi = 0; R.round = 0; R.log = []; return duelTurn(R.clock ? "Jij legt uit, de ander raadt. Je hebt 45 seconden." : "Jij legt uit, de ander raadt. Vijf woorden, zonder haast."); }
-  if (R.g === "who") { R.words = whoPool(); R.wi = 0; R.round = 0; R.log = []; return whoIntro(); }
+  if (R.g === "pasalo") { R.seenKey = "pasalo:" + (R.cat || "alles"); R.words = freshOrder(R.seenKey, wordPool(R.cat === "alles" ? null : R.cat), x => x.es); R.wi = 0; R.round = 0; R.log = []; return duelTurn(R.clock ? "Jij legt uit, de ander raadt. Je hebt 45 seconden." : "Jij legt uit, de ander raadt. Vijf woorden, zonder haast."); }
+  if (R.g === "who") { R.seenKey = "who:" + (R.cat || "alles"); R.words = freshOrder(R.seenKey, whoPool(), x => x.es); R.wi = 0; R.round = 0; R.log = []; return whoIntro(); }
   if (R.g === "hl") { R.lives = R.lives || 3; R.bestStreak = 0; return coopGo(`Kies samen: hoger of lager? Jullie hebben ${R.lives} levens.`); }
   if (R.g === "kaart") { if (WORLD_MODES.includes(R.mode) && typeof WORLD_MAPS === "undefined") return needWorld(() => duelStart(first)); R.qs = kaartQs(); R.i = 0; return duelTurn("Jij krijgt 5 plekken. De ander mag helpen."); }
   if (R.g === "flag") { if (typeof FLAGS === "undefined") return needWorld(() => duelStart(first)); R.qs = flagQs(); R.i = 0; R.log = []; R.tip = false; return duelTurn(`Jij krijgt ${R.count || 5} vlaggen. De ander mag helpen.`); }
-  if (R.g === "hang") { R.words = shuffle(hangSource()).slice(0, R.count || 3); R.wi = 0; return hangNew(); }
-  if (R.g === "schat") { R.qs = shuffle(SCHAT).slice(0, R.rounds || 5); R.i = 0; R.est = {}; R.buf = ""; return schatInput(R.mode === "samen" ? "a" : first); }
-  if (R.g === "ken") { R.qs = shuffle(KEN).slice(0, R.rounds || 10); R.i = 0; return kenPick(); }
-  if (R.g === "teken") { R.words = tekenPool(); R.wi = 0; R.round = 0; R.count = R.count || 6; return tekenTurn(); }
+  if (R.g === "hang") { R.seenKey = "hang:" + (R.lang || "nl") + ":" + (R.lang === "es" ? R.lvl || "makkelijk" : R.cat || "alles"); R.words = freshOrder(R.seenKey, hangSource(), x => x.w).slice(0, R.count || 3); R.wi = 0; return hangNew(); }
+  if (R.g === "schat") { R.seenKey = "schat"; R.qs = freshOrder("schat", schatPool(), q => q[0]).slice(0, R.rounds || 5); R.i = 0; R.est = {}; R.buf = ""; return schatInput(R.mode === "samen" ? "a" : first); }
+  if (R.g === "ken") { R.seenKey = "ken"; R.qs = freshOrder("ken", KEN, q => q[0]).slice(0, R.rounds || 10); R.i = 0; return kenPick(); }
+  if (R.g === "teken") { R.seenKey = "teken:" + (R.lang || "nl"); R.words = freshOrder(R.seenKey, tekenPool(), x => x.w); R.wi = 0; R.round = 0; R.count = R.count || 6; return tekenTurn(); }
 }
 /* quiz */
 function quizQ() {
-  R.phase = "q"; const q = R.qs[R.i], reader = PLAYERS()[R.i % 2], dur = 15000; R.t0 = Date.now(); R.done = false;
+  R.phase = "q"; const q = R.qs[R.i]; if (R.g === "reisq" && q.kind !== "Ons reisschema") markSeen("reisq", q.gid || q.q); const reader = PLAYERS()[R.i % 2], dur = 15000; R.t0 = Date.now(); R.done = false;
   stage.innerHTML = `<div class="stagetop"><button class="x" data-act="close" aria-label="Terug">${BACKI}</button><span class="pchip" style="background:${reader.c};color:${ink(reader.c)}">${esc(reader.name)} leest voor</span>${R.clock ? `<div class="bar xp" style="flex:1"><span id="qbar" style="width:100%;transition:none"></span></div><div class="timer" id="qt">15</div>` : `<div style="flex:1"></div>`}${teamChip()}</div>
   <div class="qwrap"><div class="qlabel">${esc(q.kind)} · vraag ${R.i + 1} van ${R.qs.length}</div><div class="qbig pop">${esc(q.q)}</div>${q.say ? `<div>${sayBtn(q.say)}</div>` : ""}
   <div class="opts">${q.opts.map((o, i) => `<button class="opt" data-d="ans:${i}">${esc(o)}</button>`).join("")}</div></div>`;
@@ -1654,7 +1671,7 @@ function pasaloRun() {
   R.timer = setInterval(() => { const left = Math.max(0, dur - (Date.now() - R.t0)); const t = $("pt"), b = $("pbar"); if (t) t.textContent = Math.ceil(left / 1000); if (b) b.style.width = (left / dur * 100) + "%"; if (left <= 0) pasaloStop(); }, 100);
 }
 function pasaloWord() {
-  const w = R.words[R.wi % R.words.length], p = curP();
+  const w = R.words[R.wi % R.words.length], p = curP(); markSeen(R.seenKey, w.es);
   stage.innerHTML = `<div class="stagetop"><button class="x" data-act="close" aria-label="Terug">${BACKI}</button><span class="pchip" style="background:${p.c};color:${ink(p.c)}">${esc(p.name)} legt uit</span>${R.clock ? `<div class="bar xp" style="flex:1"><span id="pbar" style="width:${Math.max(0, 100 - (Date.now() - R.t0) / 450)}%;transition:none"></span></div><div class="timer" id="pt">${Math.ceil(Math.max(0, 45000 - (Date.now() - R.t0)) / 1000)}</div>` : `<div style="flex:1"></div><span class="small muted">Woord ${R.shown + 1} van ${PASALO_N}</span>`}</div>
   <div class="qwrap" style="text-align:center"><div class="small muted">Geraden deze beurt: <b>${R.got || 0}</b></div>
     <div class="wordcard pop"><div class="w">${esc(w.es)}</div><div class="muted">${esc(w.nl)}</div></div>
@@ -1745,7 +1762,7 @@ function hangSource() {
 }
 const hangLives = () => (R.lang || "nl") === "nl" ? 8 : R.lang === "es" ? ({ makkelijk: 10, normaal: 9, moeilijk: 8 })[R.lvl || "makkelijk"] : 7;
 function hangNew() {
-  const it = R.words[R.wi]; R.word = it.w.toLowerCase(); R.it = it; R.guessed = new Set(); R.miss = 0; R.phase = "hang"; R.over = false; R.won = false; R.helps = 0; R.help = {}; R.know = null;
+  const it = R.words[R.wi]; markSeen(R.seenKey, it.w); R.word = it.w.toLowerCase(); R.it = it; R.guessed = new Set(); R.miss = 0; R.phase = "hang"; R.over = false; R.won = false; R.helps = 0; R.help = {}; R.know = null;
   hangShow();
 }
 function hangShow(note) {
@@ -1830,9 +1847,15 @@ function hlAnswer(dir) {
 }
 
 /* ---------- Samen schatten ---------- */
+function schatPool() {
+  const fix = n => n.replace(/ \((.*)\)$/, ", $1");
+  const h = HL_ED.hoogte.items.filter(x => x[1] > 0).map(x => [`Hoe hoog in meters: ${fix(x[0])}?`, x[1], "meter", `${x[0]}: ongeveer ${fmtN(x[1])} meter.`, ""]);
+  const j = HL_ED.jaar.items.map(x => [`In welk jaar? ${x[0]}`, x[1], "", `${x[0]}: ${x[1]}.`, "j"]);
+  return [...SCHAT, ...h, ...j];
+}
 function schatPts(v, q) { if (q[4] === "j") return Math.max(0, Math.round(100 - Math.abs(v - q[1]))); if (v <= 0) return 0; const e = Math.abs(Math.log(v / q[1])); return Math.max(0, Math.round(100 * (1 - e / Math.log(2)))); }
 function schatInput(who) {
-  R.phase = "schat"; R.who = who; const q = R.qs[R.i], samen = R.mode === "samen";
+  R.phase = "schat"; R.who = who; const q = R.qs[R.i]; markSeen("schat", q[0]); const samen = R.mode === "samen";
   const p = PLAYERS().find(x => x.k === who), c = samen ? "var(--purple2)" : p.c;
   stage.innerHTML = `<div class="stagetop"><button class="x" data-act="close" aria-label="Terug">${BACKI}</button><div class="bar xp" style="flex:1"><span style="width:${R.i / R.qs.length * 100}%"></span></div><span class="small muted">${R.i + 1}/${R.qs.length}</span>${teamChip()}</div>
   <div class="qwrap"><div class="whobar" style="background:${c};color:${ink(c)}">${samen ? "Overleg en kies samen één getal" : `${esc(p.name)} schat. ${pName(other(who))}, even niet kijken!`}</div>
@@ -1872,7 +1895,7 @@ function schatReveal() {
 const kenSubj = () => R.i % 2 === 0 ? R.first : other(R.first);
 const kenText = q => esc(q[0]).replace("{X}", pName(kenSubj()));
 function kenPick() {
-  R.phase = "kenpick"; const q = R.qs[R.i], s = kenSubj(), p = PLAYERS().find(x => x.k === s);
+  R.phase = "kenpick"; const q = R.qs[R.i]; markSeen("ken", q[0]); const s = kenSubj(), p = PLAYERS().find(x => x.k === s);
   stage.innerHTML = `<div class="stagetop"><button class="x" data-act="close" aria-label="Terug">${BACKI}</button><div class="bar xp" style="flex:1"><span style="width:${R.i / R.qs.length * 100}%"></span></div><span class="small muted">${R.i + 1}/${R.qs.length}</span>${teamChip()}</div>
   <div class="qwrap"><div class="whobar" style="background:${p.c};color:${ink(p.c)}">${esc(p.name)}, kies stiekem je eigen antwoord</div>
     <div class="qbig" style="font-size:1.3rem;margin:12px 0">${kenText(q)}</div>
@@ -1894,9 +1917,10 @@ function kenGuess(res) {
 /* ---------- Tekenen en raden ---------- */
 const TCOLORS = [["#1d1030", "Zwart"], ["#2f6fdb", "Blauw"], ["#14995a", "Groen"], ["#f08c00", "Oranje"], ["#ffffff", "Gum"]];
 function tekenPool() {
-  if (R.lang === "es") return shuffle(Object.values(ES_BASIC).flat().filter(x => x[2]).map(x => ({ w: x[0], nl: x[1], em: x[2] })));
-  return shuffle(Object.values(NL_WORDS).flatMap(c => c.w.map(x => ({ w: x[0], nl: "", em: x[1] }))));
+  if (R.lang === "es") return LEX.filter(x => x.draw && /^(el|la|los|las)\s/.test(x.es) && lexPlain(x.es)).map(x => ({ w: x.es, nl: x.nl, em: x.em }));
+  return Object.values(NL_WORDS).flatMap(c => c.w.map(x => ({ w: x[0], nl: "", em: x[1] || "" })));
 }
+
 function tekenTurn() {
   R.phase = "tturn"; const p = curP();
   stage.innerHTML = `<div class="turnscreen" style="background:${p.c};color:${ink(p.c)}"><button class="x" data-act="close" aria-label="Terug" style="color:inherit;position:absolute;top:14px;left:12px">${BACKI}</button>
@@ -1905,7 +1929,7 @@ function tekenTurn() {
     <button class="big dark" style="max-width:340px;margin:18px auto 0" data-d="tword">Laat mijn woord zien</button></div>`;
 }
 function tekenWord() {
-  R.phase = "tword"; const w = R.words[R.wi % R.words.length];
+  R.phase = "tword"; const w = R.words[R.wi % R.words.length]; markSeen(R.seenKey, w.w);
   stage.innerHTML = `<div class="qwrap" style="text-align:center;justify-content:center"><div class="small muted">Jouw woord</div>
     <div class="wordcard pop"><div class="hemoji">${w.em}</div><div class="w">${esc(w.w)}</div>${w.nl ? `<div class="muted">${esc(w.nl)}</div>` : ""}</div>
     <p class="small muted">Geen letters of cijfers tekenen. Wijzen en knikken mag wel.</p>
@@ -1969,12 +1993,26 @@ function schemaQs() {
   const n = D.length; mk("Hoeveel dagen duurt jullie reis?", String(n), [String(n - 2), String(n - 1), String(n + 1), String(n + 3)], `${n} dagen: van ${fmtDay(D[0].date)} tot ${fmtDay(D[n - 1].date)}.`);
   return out;
 }
+/* extra reisvragen: raad bij welke plek een weetje hoort, en hoe hoog een plek ligt */
+const REIS_FACTS = { lima: [1, 6, 8, 13], huacachina: [1, 2, 3, 4, 6, 9, 11], arequipa: [1, 2, 4, 5, 6, 7, 8, 9], colca: [8, 9, 10, 11], cusco: [1, 2, 6, 8, 9, 10, 11, 12, 14], "manu-nevel": [0, 1, 4], manu: [1, 2, 5, 7, 9, 12], pisac: [3, 6, 9, 10], maras: [3, 4, 6, 8, 10], rainbow: [0, 1, 2, 6, 7], salkantay: [1, 4, 6, 7, 8], laplaya: [1, 2, 3, 4, 10], machupicchu: [6, 7, 12, 13, 14], urubamba: [1, 2, 4, 5, 7, 9] };
+const REIS_ALT = { lima: "Lima", arequipa: "Arequipa", cusco: "Cusco", machupicchu: "Machu Picchu", pisac: "Pisac", urubamba: "Urubamba", maras: "Moray", rainbow: "Rainbow Mountain", salkantay: "Salkantay-pas", colca: "Pas van Patapampa", huacachina: "Huacachina" };
+function reisGenQs(ids) {
+  const out = [], names = PLACES.filter(p => REIS_Q[p.id]);
+  ids.forEach(id => {
+    const pl = PLACES.find(p => p.id === id); if (!pl) return;
+    const facts = [...(pl.f || []), ...(REIS_Q[id] || []).map(x => x[5])];
+    (REIS_FACTS[id] || []).forEach(i => { const f = facts[i]; if (!f) return; out.push({ q: `Bij welke bestemming hoort dit weetje? “${f}”`, opts: shuffle([pl.n, ...shuffle(names.filter(p => p.id !== id)).slice(0, 3).map(p => p.n)]), right: pl.n, fact: `Dit gaat over ${pl.n}.`, kind: "Raad de plek", gid: "f:" + id + ":" + i }); });
+    const alt = REIS_ALT[id] && HL_ED.hoogte.items.find(x => x[0] === REIS_ALT[id]);
+    if (alt) { const v = alt[1], r = n => "± " + fmtN(Math.round(n / 50) * 50) + " m", right = r(v), wrong = [...new Set([v * .55, v * .75, v * 1.3, v * 1.6].map(r))].filter(x => x !== right).slice(0, 3); out.push({ q: `Hoe hoog ligt ${alt[0]} ongeveer?`, opts: shuffle([right, ...wrong]), right, fact: `${alt[0]} ligt op zo'n ${fmtN(v)} meter.`, kind: pl.n, gid: "h:" + id }); }
+  });
+  return out;
+}
 function reisQs() {
   const pl = R.place || (todayPlaces().length ? "vandaag" : "alles"), n = R.count || 6;
   if (pl === "schema") return shuffle(schemaQs()).slice(0, n);
   const ids = pl === "alles" ? Object.keys(REIS_Q) : pl === "vandaag" ? todayPlaces().map(p => p.id) : [pl];
-  const pool = ids.flatMap(id => REIS_Q[id].map(x => ({ x, id })));
-  const qs = shuffle(pool).slice(0, n).map(({ x, id }) => ({ q: x[0], opts: shuffle([x[1], x[2], x[3], x[4]]), right: x[1], fact: x[5], kind: (PLACES.find(p => p.id === id) || {}).n || "Peru" }));
+  const pool = [...ids.flatMap(id => REIS_Q[id].map(x => ({ q: x[0], opts: shuffle([x[1], x[2], x[3], x[4]]), right: x[1], fact: x[5], kind: (PLACES.find(p => p.id === id) || {}).n || "Peru" }))), ...reisGenQs(ids)];
+  const qs = freshOrder("reisq", pool, o => o.gid || o.q).slice(0, n);
   if ((pl === "alles" || pl === "vandaag") && hasSchema()) { const extra = shuffle(schemaQs()).slice(0, Math.max(1, Math.round(n / 5))); qs.splice(qs.length - extra.length, extra.length, ...extra); return shuffle(qs); }
   return qs;
 }

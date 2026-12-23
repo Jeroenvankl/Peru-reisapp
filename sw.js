@@ -1,8 +1,8 @@
 /* Zorgt dat de app (en de spiekbrief) ook zonder internet werkt.
    Met internet haalt hij altijd eerst de nieuwste versie op; zonder internet (of bij een trage verbinding) gebruikt hij de opgeslagen versie.
    Verhoog het versienummer als je bestanden toevoegt of hernoemt. */
-const CACHE = "vamos-peru-v11";
-const FILES = ["./", "index.html", "css/style.css", "js/data.js", "js/data-reis.js", "js/data-quiz.js", "js/data-spel.js", "js/data-samen.js","js/data-wereld.js", "js/app.js", "icon.png", "icon-192.png", "apple-touch-icon.png", "manifest.webmanifest"];
+const CACHE = "vamos-peru-v13";
+const FILES = ["./", "index.html", "css/style.css", "js/data.js", "js/data-reis.js", "js/data-quiz.js", "js/data-spel.js", "js/data-samen.js", "js/data-woorden.js","js/data-wereld.js", "js/app.js", "icon.png", "icon-192.png", "apple-touch-icon.png", "manifest.webmanifest"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
