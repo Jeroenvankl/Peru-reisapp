@@ -1,0 +1,87 @@
+# ¡Vamos al Perú! – reisapp
+
+Een speelse reisapp voor Peru. Je leert er in een paar maanden Spaans verstaan, als aanvulling op Duolingo, je hebt een spiekbrief voor onderweg en alle reisvoorbereiding staat op één plek.
+
+- **Vandaag:** elke dag een missie van ongeveer 5 minuten, met één mini-les en 10 vragen. Afhankelijk van de week zitten daar luisterverhaaltjes, zinnen bouwen en spreken in. Een route van 18 stappen loopt van klanken tot Machu Picchu, Huacachina en een reisklaar-toets. De stappen worden automatisch verdeeld over de tijd tot je vertrek, ook als je later begint. Je spaart voor je streak, XP en 15 levels (van *Turista* tot *Sapa Inca*) en ziet hoeveel dagen het nog is tot vertrek.
+- **Spelen:**
+  - Rondes tegen de klok: Woordflits, Koppelen, Vervoeg-race, Getallen-race en Luister-race.
+  - Zinnenbouwer en Spreek-studio.
+  - 12 luisterverhaaltjes van gidsen, chauffeurs en verkopers.
+  - De reisklaar-toets: 25 vragen, en bij 80% goed ben je reisklaar.
+- **Leren:** overzichten om te stampen: werkwoorden met een kleur per persoon, ruim 100 topwoorden, getallen en tijd, grammatica, uitspraak en woordenlijsten per reissituatie.
+- **Spiek:** een spiekbrief voor onderweg met een rekenhulp voor soles en euro (inclusief hoe je het bedrag in het Spaans zegt), favorieten en eigen woorden, noodnummers, zinnen per situatie (taxi, bus, hotel, restaurant, markt, trek, apotheek) en mini-grammatica. Tik op een zin om hem schermvullend aan iemand te laten zien.
+- **Reis:**
+  - Een dagschema dat je importeert of zelf aanvult.
+  - Geboekte trips met datum, tijd en boekingsnummer.
+  - Een checklist voor vertrek met deadlines.
+  - Een paklijst per persoon.
+  - Delen via een bestand.
+- **Samen spelen op één telefoon** (onder Spelen), alles zonder internet:
+  - Quiz-duel met ruim 500 vragen en weetjes in de edities Peru, Zuid-Amerika en Spaans & taal, plus eindeloze woordjesvragen. De app onthoudt welke vragen je al had.
+  - Woorden uitleggen en Galgje-duel met een woordenbank van honderden woorden in acht categorieën.
+  - Wie ben ik?: telefoon op je voorhoofd, de ander antwoordt met ja of nee in het Spaans. Met spiekvragen en 125 woorden in vijf categorieën.
+  - Hoger of lager: hoogtes van bergen en plekken, jaartallen of Spaanse getallen (voorgelezen). Wie haalt de langste reeks?
+  - Kaartquiz: tik landen of plekken aan op de kaart van Peru, Zuid-Amerika, Europa of de wereld. Hoe dichterbij, hoe meer punten. Op de wereldkaart zoom je eerst in met één tik.
+  - Vlaggenquiz: 193 vlaggen in de edities Bekende landen, Amerika, Europa en Alle landen. Zeg het land hardop, tik op "Toon antwoord" en geef eerlijk aan of je het wist. Je hoort de Spaanse naam erbij.
+  - Bingo met vijf kaarten (Peru-reis, Natuur & dieren, Bus & trein, Stad & markt, Eten & drinken) en dagopdrachten.
+- **Onderweg** (onder Reis):
+  - Een reiskaart van jullie route met weetjes per plek.
+  - Een hoogteprofiel.
+  - Een reisdagboek met foto's, dat je kunt downloaden als bestand.
+  - Een proeflijst om gerechten en drankjes een cijfer te geven.
+- **Reismodus:** vanaf de vertrekdatum toont het startscherm elke dag het programma, de boekingen en handige zinnen voor die dag. Onder **Ik** kun je dat alvast bekijken.
+- **Ik** (via de ronde knop rechtsboven): twee profielen, je vertrekdatum, de keuze voor een stem en het tempo, en een back-up van alles.
+
+De app heeft geen server en geen build-stap nodig: het is gewone HTML, CSS en JavaScript.
+
+## Online zetten met GitHub Pages
+
+1. Maak op [github.com](https://github.com) een nieuwe repository aan, bijvoorbeeld `spaans-peru`. Die mag openbaar zijn.
+2. Klik op **Add file › Upload files** en sleep de **inhoud** van deze map erin: `index.html`, `sw.js`, `icon.png`, `manifest.webmanifest`, `README.md` en de mappen `css` en `js`. Klik daarna op **Commit changes**.
+3. Ga naar **Settings › Pages**. Kies bij *Source* voor **Deploy from a branch**, kies de branch `main` met de map `/ (root)` en klik op **Save**.
+4. Na een minuut of twee staat de app op `https://<jouw-gebruikersnaam>.github.io/spaans-peru/`.
+
+**Op je iPhone:** open die link in Safari en kies **Deel › Zet op beginscherm**. De app staat dan met het lama-icoon tussen je andere apps.
+
+## Goed om te weten
+
+- **Privacy:** jullie reisschema, boekingen en vinkjes staan **niet** in deze code. Ze worden alleen bewaard op het apparaat waarop je ze invult of importeert. Wil je ze overzetten naar je partner of een ander apparaat? Ga dan naar **Reis › Delen**, kopieer of download ze daar, en importeer ze op het andere apparaat. Zet een geëxporteerd bestand niet in deze repository.
+- **Offline:** open de app na het online zetten één keer met internet. Daarna werkt hij ook zonder verbinding, inclusief de spiekbrief. Met internet laadt hij altijd de nieuwste versie. Komt er een update terwijl de app open staat, dan verschijnt er een melding om te verversen.
+- **iPhone:** zet de app eerst op je beginscherm en gebruik hem alleen via dat icoon. Op de iPhone heeft de beginscherm-app een eigen opslag, los van Safari. Importeer je reisschema dus daar.
+- **Dagboekfoto's** worden verkleind en alleen op je telefoon bewaard. Ze zitten niet in de back-up: bewaar ze na de reis via **Reis › Dagboek › Download dagboek met foto's**.
+- **Back-up:** de app vraagt de browser de gegevens niet zomaar te wissen. Maak toch af en toe een back-up onder **Ik**, zeker voor vertrek. De app herinnert je daar om de twee weken aan.
+
+- **Voortgang** (XP, streak, wat je kent) wordt opgeslagen in de browser van het apparaat waarop je oefent. Je telefoon en je laptop houden daarom elk hun eigen voortgang bij.
+- **Stem:** de app gebruikt de Spaanse stemmen van je apparaat en kiest automatisch de meest natuurlijke.
+  - Op een computer klinken de stemmen in *Microsoft Edge* het meest menselijk. Daar zitten ook Peruaanse stemmen bij: *Camila* en *Alex*.
+  - Op een iPhone ga je naar Instellingen › Toegankelijkheid › Gesproken materiaal › Stemmen › Spaans en download je *Paulina* (Premium of Verbeterd). Zet je telefoon ook niet op stil.
+- **Spreken:** dit gebruikt de spraakherkenning van je browser. Het werkt in Safari op de iPhone en in Chrome en Edge, maar niet in de Claude-versie van de app, omdat de microfoon daar niet mag. Kun je even niet praten? Dan sla je de vraag over. Onder **Ik** zet je de spreekvragen in de missie uit.
+- **Inhoud aanpassen:** alle inhoud staat in de `data`-bestanden in de map `js`. Daar kun je gewoon regels toevoegen, bijvoorbeeld een nieuwe quizvraag of een nieuwe editie. Verhoog daarna het versienummer in `sw.js`.
+
+## Bestanden
+
+| Bestand | Wat het doet |
+| --- | --- |
+| `index.html` | De pagina zelf |
+| `css/style.css` | Kleuren en vormgeving |
+| `js/data-reis.js` | Plekken met weetjes, kaart van Peru, bingo, dagopdrachten, proeflijst, quizvragen en woorden voor de spelletjes |
+| `js/data-quiz.js` | Quizvragen met weetjes per editie (Peru, Zuid-Amerika, Spaans & taal) |
+| `js/data-spel.js` | Woordenbank voor de spelletjes en de bingokaarten |
+| `js/data.js` | Alle inhoud: woordenlijsten, werkwoorden, mini-lessen, luisterverhaaltjes, weekplan, levels, spiekbrief, checklist en paklijst |
+| `js/app.js` | Missies, spelletjes, overzichten, het reisgedeelte en opslag van je voortgang |
+| `sw.js` | Zorgt dat de app offline werkt |
+| `icon.png`, `manifest.webmanifest` | Icoon en instellingen voor het beginscherm |
+
+## Samen spelen (versie 7)
+Alle spellen voor twee zijn coöperatief: jullie spelen als team, verdienen samen sterren en er is geen winnaar. Een klok is overal optioneel.
+- Reisquiz: vragen over de plek waar jullie die dag zijn (of over alle bestemmingen).
+- Tekenen en raden, Hoe goed ken je elkaar?, Samen schatten.
+- Galgje samen: Nederlands, Spaans voor beginners (3 niveaus) of alle Spaanse woorden, met hulpknoppen.
+- Vlaggen & hoofdsteden, Kaartquiz, Hoger of lager (met levens), Wie ben ik?, Woorden uitleggen, Weetjesquiz en Bingo.
+- Woordenlijsten om de woorden van de spellen vooraf te bekijken.
+- Overal een terugknop; op Android werkt ook de terugknop van de telefoon.
+
+## Bronnen en licenties
+- Vlaggen: [flag-icons](https://github.com/lipis/flag-icons) (MIT).
+- Landnamen: [i18n-iso-countries](https://github.com/michaelwittig/node-i18n-iso-countries) (MIT).
+- Kaarten: [world-atlas](https://github.com/topojson/world-atlas) op basis van Natural Earth (publiek domein).
