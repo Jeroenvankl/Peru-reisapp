@@ -68,6 +68,7 @@ De app heeft geen server en geen build-stap nodig: het is gewone HTML, CSS en Ja
 | `js/data-quiz.js` | Quizvragen met weetjes per editie (Peru, Zuid-Amerika, Spaans & taal) |
 | `js/data-spel.js` | Woordenbank voor de spelletjes en de bingokaarten |
 | `js/data.js` | Alle inhoud: woordenlijsten, werkwoorden, mini-lessen, luisterverhaaltjes, weekplan, levels, spiekbrief, checklist en paklijst |
+| `js/data-mysterie.js` | De Mysteriekamer: zwarte verhalen, Moordoku-puzzels, verhoorzaken, luistermoorden en de vier grote zaken. Laadt pas als je de Mysteriekamer opent |
 | `js/app.js` | Missies, spelletjes, overzichten, het reisgedeelte en opslag van je voortgang |
 | `sw.js` | Zorgt dat de app offline werkt |
 | `icon.png`, `manifest.webmanifest` | Icoon en instellingen voor het beginscherm |
@@ -89,7 +90,41 @@ Alle spellen voor twee zijn coöperatief: jullie spelen als team, verdienen same
 - Weetjesquiz: nieuwe editie 'Hoogtes & jaartallen' met steeds nieuwe combinaties.
 - Nieuwe woorden en vragen komen eerst: pas als alles een keer langs is geweest, begint het opnieuw.
 
+## Mysteriekamer (versie 10)
+Een donker blok bovenaan Spelen, met vijf spellen om samen op te lossen (ook in de auto):
+- Grote zaken: vier moordzaken van ongeveer twee uur, in tien hoofdstukken, met onderzoek, tussenvragen, een notitieboek en een beschuldiging (wie, hoe, waarom). De app onthoudt waar jullie zijn.
+- Luistermoorden: 100 korte zaken. De telefoon kan ze voorlezen met een Nederlandse stem, ook zonder internet.
+- Zwarte verhalen: 198 raadsels in 9 reeksen en 3 niveaus, met hints.
+- Moordoku: 50 logische puzzels (4×4, 5×5, 6×6). Elke puzzel is door de computer gecontroleerd: er is precies één oplossing.
+- Verhoor: 30 zaken met een geheime rol voor de verdachte.
+- Voorlezen gebruikt de stem van je telefoon. Op een iPhone klinkt een 'Verbeterde' Nederlandse stem het best (Instellingen › Toegankelijkheid › Gesproken materiaal › Stemmen).
+
+## Nieuw in versie 11
+- Luistermoorden in drie reeksen: 100 korte, 30 zware (± 3 minuten voorlezen, 4 à 5 verdachten, met denktijd) en 40 in eenvoudig Spaans (Spaanse stem, Nederlandse tekst eronder).
+- Raadseltocht door Peru: per plek een opdracht ter plekke, een raadsel in het Spaans en een weetraadsel, met een doorlopend mysterie. Volgt de volgorde van jullie reisschema.
+- Codekraker: twee escape rooms met codes om te kraken.
+- Voor in de auto: Kies je eigen avontuur, Wat ben ik? in 5 hints en Hersenkrakers.
+- Spelvoortgang overzetten (Ik › Spelvoortgang overzetten): een code die je naar de andere telefoon stuurt. De voortgang wordt samengevoegd, niet overschreven.
+
 ## Bronnen en licenties
 - Vlaggen: [flag-icons](https://github.com/lipis/flag-icons) (MIT).
 - Landnamen: [i18n-iso-countries](https://github.com/michaelwittig/node-i18n-iso-countries) (MIT).
 - Kaarten: [world-atlas](https://github.com/topojson/world-atlas) op basis van Natural Earth (publiek domein).
+
+## Nieuw in versie 12
+- Alle 198 zwarte verhalen herschreven in echte Black Stories-stijl: een korte, raadselachtige zin op de voorkant en een lang verhaal op de achterkant, met plaats, personen en een samenloop van gebeurtenissen die eindigt bij de dood.
+- Voorlezen: een grote knop onder de zin, en bij de oplossing een voorleesbalk (pauze, zin terug, snelheid) waarbij de zin die je hoort oplicht. In de leesmodus kan de voorlezer de oplossing ook laten voorlezen.
+
+## Nieuw in versie 13: meerdere reizen
+- **Mijn reizen** (via Reis › Mijn reizen of Ik): elke reis heeft een eigen schema, boekingen, checklist, paklijst, dagboek met foto's, proeflijst, bingo en spotkaart. De app kiest vanzelf de reis die nu bezig is of als eerste komt; na de terugkeer gaat een reis naar het archief en begint de aftelling naar de volgende. Met *Bekijk deze reis* open je een eerdere reis.
+- Bestaande Peru-gegevens worden bij het eerste openen automatisch omgezet naar de reis "Peru". Er gaat niets verloren.
+- **Reispakketten**: de inhoud per land (thema, taal, zinnen, plekken, weetjes, checklist, paklijst, bingo, noodnummers, tijdzone, valuta) staat in een JSON-bestand dat je importeert bij Mijn reizen. Peru is ingebouwd. Zie `reispakket-voorbeeld.json` voor het formaat. Persoonlijke gegevens horen niet in een pakket: die importeer je per reis onder Reis › Delen.
+- **Taal per reis**: Spaans oefenen (missie, route, level) verschijnt alleen bij een reis met Spaans, tenzij je het onder Ik aanzet. Bij andere reizen toont de spiekbrief de zinnen uit het pakket, met uitspraak in die taal.
+- **Noodkaart** (Reis › Nood): alarmnummers, BZ Contactcenter, verzekering, contact thuis, medische info en het adres van vandaag.
+- **Twee klokken**: thuis en op de bestemming, met tijdsverschil en of bellen naar huis nu handig is.
+- **Paklijst-sjablonen**: Basis, Warm, Koud, Trekking, Roadtrip, Stedentrip en eigen sjablonen, plus *Altijd mee* (bijv. GoPro) voor elke reis. Alles aanpasbaar.
+- **Dagboek**: nieuw veld *Wat aten we?* en elke dag een andere schrijfvraag.
+- **Nieuwe spellen**: *Weet je nog?* (quiz uit jullie eigen dagboek, over alle reizen) en *Spot het onderweg* (4×4-bingo per rit, met dingen uit het land).
+
+### Formaat reispakket (kort)
+`type` = `vamos-reispakket`, `id` (kleine letters/streepjes), `naam`, `land`, `vlag`, `titel`, `taal` (bijv. `en`), `taalcode` (bijv. `en-NZ`), `taalnaam`, `thema` {`kleur`, `kleur2`} (worden zo nodig donkerder gemaakt voor leesbaarheid), `tijdzone` (IANA, bijv. `Pacific/Auckland`), `valuta` {`code`, `teken`, `naam`, `koers`}, `alarm` [[naam, nummer]], `plekken` [{`id`, `n`, `lat`, `lon`, `zoek` (regex voor het schema), `weetjes` []}], `zinnen` [{`cat`, `rows` [[zin, vertaling, uitspraak]]}], `opdrachten` [], `eten` [{`cat`, `items` [[id, naam, uitleg]]}], `checklist` [{`cat`, `items` [{`id`, `t`, `w` (weken vooraf), `info`}]}], `paklijst` [{`cat`, `items` []}], `spot` [] (minstens 16 voor de spotkaart), `bingo` {sleutel: {`name`, `items` (minstens 24)}}, `quiz` {plek-id: [[vraag, goed, fout, fout, fout, uitleg]]}.

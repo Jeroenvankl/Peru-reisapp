@@ -1,0 +1,32 @@
+{
+  "type": "vamos-reispakket",
+  "versie": "0.1-voorbeeld",
+  "id": "nieuw-zeeland",
+  "naam": "Nieuw-Zeeland (voorbeeld)",
+  "land": "Nieuw-Zeeland",
+  "vlag": "🇳🇿",
+  "titel": "Kia ora, Nieuw-Zeeland!",
+  "taal": "en",
+  "taalcode": "en-NZ",
+  "taalnaam": "Kiwi-Engels en een beetje Māori",
+  "thema": { "kleur": "#0b4f45", "kleur2": "#1b8a6b" },
+  "tijdzone": "Pacific/Auckland",
+  "valuta": { "code": "NZD", "teken": "NZ$", "naam": "Nieuw-Zeelandse dollar", "koers": 1.8 },
+  "alarm": [["Politie, ambulance en brandweer", "111"]],
+  "ambassade": "",
+  "plekken": [
+    { "id": "auckland", "n": "Auckland", "lat": -36.85, "lon": 174.76, "zoek": "auckland", "weetjes": ["Voorbeeldweetje: vervang dit door echte weetjes."] },
+    { "id": "rotorua", "n": "Rotorua", "lat": -38.14, "lon": 176.25, "zoek": "rotorua", "weetjes": [] },
+    { "id": "wellington", "n": "Wellington", "lat": -41.29, "lon": 174.78, "zoek": "wellington", "weetjes": [] },
+    { "id": "queenstown", "n": "Queenstown", "lat": -45.03, "lon": 168.66, "zoek": "queenstown", "weetjes": [] }
+  ],
+  "zinnen": [
+    { "cat": "Begroeten", "rows": [["Kia ora", "Hallo, dankjewel (Māori)", "kie-a-ora"], ["Sweet as", "Prima, helemaal goed"]] }
+  ],
+  "opdrachten": ["Zeg vandaag tegen iemand kia ora"],
+  "eten": [{ "cat": "Proberen", "items": [["pavlova", "Pavlova", "Schuimtaart met fruit"]] }],
+  "paklijst": [{ "cat": "Nieuw-Zeeland", "items": ["Regenjas (ook in de zomer)", "Sandfly-spray"] }],
+  "spot": ["Een eenbaansbrug", "Een kiwi-verkeersbord", "Meer schapen dan mensen", "Een geiser"],
+  "bingo": {},
+  "checklist": []
+}
