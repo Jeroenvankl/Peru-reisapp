@@ -1,0 +1,186 @@
+{
+  "type": "vamos-reispakket",
+  "versie": "1.0",
+  "id": "oostenrijk-ski",
+  "naam": "Oostenrijk · skiën",
+  "land": "Oostenrijk",
+  "vlag": "🇦🇹",
+  "titel": "Servus, Flachau!",
+  "taal": "de",
+  "taalcode": "de-AT",
+  "taalnaam": "Oostenrijks Duits",
+  "thema": { "kleur": "#1d3f72", "kleur2": "#2f62a8" },
+  "tijdzone": "Europe/Vienna",
+  "paklijstCompleet": true,
+  "alarm": [
+    ["Europees alarmnummer", "112"],
+    ["Ambulance", "144"],
+    ["Bergredding", "140"],
+    ["Politie", "133"],
+    ["Brandweer", "122"]
+  ],
+  "ambassade": "",
+  "plekken": [
+    { "id": "flachau", "n": "Flachau", "lat": 47.3447, "lon": 13.3917, "zoek": "flachau", "weetjes": ["Flachau hoort bij Snow Space Salzburg, samen met Wagrain en St. Johann-Alpendorf, en dat weer bij de grote skipas Ski amadé.", "Skilegende Hermann Maier, de 'Herminator', groeide op in Flachau.", "Elk jaar in januari rijden de vrouwen hier een wereldbekerslalom onder flutlicht: de beroemde nachtslalom."] },
+    { "id": "wagrain", "n": "Wagrain", "lat": 47.3355, "lon": 13.2990, "zoek": "wagrain", "weetjes": ["Joseph Mohr, de tekstschrijver van 'Stille Nacht', was hier pastoor en ligt in Wagrain begraven."] },
+    { "id": "altenmarkt", "n": "Altenmarkt", "lat": 47.3786, "lon": 13.4228, "zoek": "altenmarkt", "weetjes": [] },
+    { "id": "zauchensee", "n": "Zauchensee", "lat": 47.2990, "lon": 13.4594, "zoek": "zauchensee", "weetjes": ["In Zauchensee worden wereldbekerwedstrijden afdaling voor vrouwen verreden."] },
+    { "id": "salzburg", "n": "Salzburg", "lat": 47.8095, "lon": 13.0550, "zoek": "salzburg", "weetjes": ["Mozart werd in 1756 in Salzburg geboren, in de Getreidegasse.", "Red Bull heeft zijn hoofdkantoor vlak bij Salzburg, in Fuschl am See."] }
+  ],
+  "zinnen": [
+    { "cat": "Begroeten en beleefd", "rows": [
+      ["Grüß Gott!", "Goedendag (heel gewoon in Oostenrijk)", "gruus got"],
+      ["Servus!", "Hoi / doei (informeel)", "zèrvoes"],
+      ["Danke schön!", "Dankjewel", "dangke sjeun"],
+      ["Bitte schön.", "Alsjeblieft / graag gedaan", ""],
+      ["Entschuldigung!", "Sorry / pardon", "ent-sjoel-dichoeng"],
+      ["Auf Wiederschauen!", "Tot ziens (Oostenrijks)", "auf vieder-sjauen"]
+    ] },
+    { "cat": "Op de piste", "rows": [
+      ["Wo ist die Talstation?", "Waar is het dalstation?", ""],
+      ["Ist die Piste offen?", "Is de piste open?", ""],
+      ["Eine Pistenkarte, bitte.", "Een pistekaart, graag.", ""],
+      ["Wo ist das Skidepot?", "Waar is de skiberging?", ""],
+      ["Achtung, Lawinengefahr!", "Let op, lawinegevaar!", ""],
+      ["Wie lange ist die Wartezeit?", "Hoe lang is de wachttijd?", ""]
+    ] },
+    { "cat": "Op de hut en uit eten", "rows": [
+      ["Einen Tisch für zwei, bitte.", "Een tafel voor twee, graag.", ""],
+      ["Zwei Glühwein, bitte.", "Twee glühwein, graag.", "gluu-vain"],
+      ["Einen Kaiserschmarrn zum Teilen, bitte.", "Eén Kaiserschmarrn om te delen, graag.", ""],
+      ["Zahlen, bitte!", "Mogen we afrekenen?", "tsaa-len"],
+      ["Kann ich mit Karte zahlen?", "Kan ik met de pas betalen?", ""],
+      ["Prost!", "Proost!", ""],
+      ["Das war sehr lecker!", "Dat was heel lekker!", ""]
+    ] },
+    { "cat": "Nood en hulp", "rows": [
+      ["Hilfe!", "Help!", ""],
+      ["Ich bin gestürzt.", "Ik ben gevallen.", ""],
+      ["Bitte rufen Sie die Bergrettung!", "Bel alstublieft de bergredding!", ""],
+      ["Ich habe Schmerzen im Knie.", "Ik heb pijn in mijn knie.", ""],
+      ["Wo ist die nächste Apotheke?", "Waar is de dichtstbijzijnde apotheek?", ""]
+    ] },
+    { "cat": "Oostenrijkse woorden", "rows": [
+      ["Jause", "Tussendoortje of eenvoudige maaltijd", ""],
+      ["Erdäpfel", "Aardappelen", ""],
+      ["Paradeiser", "Tomaten", ""],
+      ["Topfen", "Kwark", ""],
+      ["Hütte", "Berghut met eten en drinken", ""],
+      ["Schmankerl", "Lekkernij", ""]
+    ] }
+  ],
+  "opdrachten": [
+    "Bestel vandaag alles in het Duits",
+    "Zeg tegen iemand in de lift Grüß Gott",
+    "Eet een Kaiserschmarrn op een berghut",
+    "Film samen een afdaling met de GoPro, achter elkaar aan",
+    "Maak een foto bij het hoogste punt van de dag",
+    "Probeer een piste die je nog niet kende",
+    "Drink een Skiwasser of Almdudler",
+    "Leer een Oostenrijks woord en gebruik het",
+    "Neem de eerste lift van de dag",
+    "Rodel of wandel een stuk in de avond",
+    "Speel 's avonds een escape-room- of Mysteriekamer-spel",
+    "Kies samen de mooiste GoPro-clip van de dag"
+  ],
+  "eten": [
+    { "cat": "Op de hut", "items": [
+      ["kaiserschmarrn", "Kaiserschmarrn", "Gescheurde pannenkoek met poedersuiker en appelmoes of pruimencompote"],
+      ["germknoedel", "Germknödel", "Gestoomde gistknoedel met maanzaad, boter en pruimenjam"],
+      ["kasnocken", "Kasnocken", "Pasta-knoedeltjes met pittige kaas en gebakken ui"],
+      ["gulaschsuppe", "Gulaschsuppe", "Stevige soep met rundvlees en paprika"],
+      ["kaspress", "Kaspressknödelsuppe", "Bouillon met een geperste kaasknoedel"],
+      ["apfelstrudel", "Apfelstrudel", "Appelstrudel, vaak met vanillesaus"]
+    ] },
+    { "cat": "In het dal", "items": [
+      ["schnitzel", "Wiener Schnitzel", "Dun gepaneerd kalfsvlees met citroen"],
+      ["tafelspitz", "Tafelspitz", "Gekookt rundvlees met appel-mierikswortelsaus"],
+      ["kaesespaetzle", "Käsespätzle", "Spätzle met kaas en krokante ui"],
+      ["brettljause", "Brettljause", "Plank met worst, spek, kaas en brood"]
+    ] },
+    { "cat": "Drinken", "items": [
+      ["gluehwein", "Glühwein", "Warme gekruide wijn"],
+      ["jagertee", "Jagertee", "Thee met rum en kruiden (stevig!)"],
+      ["skiwasser", "Skiwasser", "Frambozensiroop met water en citroen"],
+      ["almdudler", "Almdudler", "Oostenrijkse kruidenlimonade"],
+      ["zirbe", "Zirbenschnaps", "Likeur van de alpenden"]
+    ] }
+  ],
+  "checklist": [
+    { "cat": "Auto", "items": [
+      { "id": "vignet", "t": "Vignet voor Oostenrijk geregeld", "w": 0, "info": "Voor 2 t/m 10 januari past de 10-dagenvignet: die is ook bij online kopen in de ASFINAG-shop of -app meteen geldig. Let op: een online gekochte 2-maanden- of jaarvignet geldt pas na 18 dagen. Kentekenplaat goed invullen." },
+      { "id": "winterbanden", "t": "Winterbanden met voldoende profiel", "w": 0, "info": "In Oostenrijk (en Duitsland) verplicht bij winterse omstandigheden." },
+      { "id": "kettingen", "t": "Sneeuwkettingen in de auto en één keer thuis geoefend", "w": 0 },
+      { "id": "veiligheid", "t": "Hesjes, gevarendriehoek en EHBO-doos in de auto", "w": 0, "info": "In Oostenrijk verplicht." },
+      { "id": "antivries", "t": "Ruitenvloeistof met antivries tot -20 °C", "w": 0 }
+    ] },
+    { "cat": "Skiën", "items": [
+      { "id": "skipas", "t": "Skipassen geregeld (Snow Space Salzburg of Ski amadé)", "w": 0 },
+      { "id": "service", "t": "Ski's geslepen en gewaxt", "w": 0 },
+      { "id": "verzekering", "t": "Reisverzekering dekt wintersport en bergingskosten", "w": 0 },
+      { "id": "ehic", "t": "Zorgpas met Europese zorgverzekeringskaart (EHIC) bij je", "w": 0 }
+    ] },
+    { "cat": "Thuis en vertrek", "items": [
+      { "id": "films", "t": "Films en series op de iPad gedownload", "w": 0 },
+      { "id": "gopro", "t": "GoPro-accu's geladen en geheugenkaarten leeg", "w": 0 },
+      { "id": "nood", "t": "Noodkaart in de app ingevuld", "w": 0 },
+      { "id": "adres", "t": "Adres en aankomsttijd van het verblijf bij de hand", "w": 0 }
+    ] }
+  ],
+  "paklijst": [
+    { "cat": "Skispullen", "items": [
+      "Ski's", "Skistokken", "Skischoenen (in de skischoentas)", "Skitas of skibox", "Helm", "Skibril", "Extra lens voor slecht zicht", "Zonnebril",
+      "Skihandschoenen", "Tweede paar handschoenen of wanten", "Skisokken (4 paar)", "Nekwarmer of buff (2)", "Balaclava voor de koudste dagen",
+      "Skipas-houder", "Klein rugzakje voor op de berg", "Handwarmers (chemisch)", "Zonnebrand SPF 50", "Lippenbalsem met SPF"
+    ] },
+    { "cat": "Laagjes voor de piste", "items": [
+      "Skijas", "Skibroek", "Thermoshirt (2)", "Thermobroek (2)", "Fleece of midlayer (2)", "Dunne bodywarmer of donsjasje"
+    ] },
+    { "cat": "In het dal en 's avonds", "items": [
+      "Winterlaarzen met goed profiel", "Anti-slipspikes voor gladde paden", "Warme muts", "Ondergoed (9)", "Gewone sokken", "Broeken (2)", "Truien (2)", "Shirts",
+      "Outfit voor après-ski en uit eten", "Pyjama", "Pantoffels of sloffen", "Zwemkleding voor zwembad of wellness", "Badjas en saunahanddoek"
+    ] },
+    { "cat": "Wandelen, rodelen en langlaufen", "items": [
+      "Waterdichte overbroek of de skibroek", "Kleine thermosfles", "Hoofdlamp voor een avondrodel", "Gamaschen (optioneel)"
+    ] },
+    { "cat": "GoPro", "items": [
+      "GoPro", "Helm-mount (plak- of bandmount)", "Borstharnas", "Grip of selfiestick", "Extra accu's (2 à 3)", "Laadstation voor accu's",
+      "Reserve-microSD-kaart", "Lensdoekje", "Anti-condensstrips"
+    ] },
+    { "cat": "Elektronica", "items": [
+      "Telefoons en opladers", "Powerbanks (2)", "iPad en oplader", "Koptelefoons", "Koptelefoonsplitter of Bluetooth-adapter", "USB-C-laadblok met meerdere poorten",
+      "Kort verlengsnoer of stekkerdoos", "Bluetooth-speaker", "Autolader en telefoonhouder"
+    ] },
+    { "cat": "Spelletjes en avonden", "items": [
+      "Escape-room- of Exit-spel", "Coöperatief kaartspel", "Spel kaarten", "Dobbelstenen en scoreblok", "Puzzelboekje", "Leesboek of e-reader"
+    ] },
+    { "cat": "Toilettas en EHBO", "items": [
+      "Tandenborstel en tandpasta", "Deodorant", "Vette crème tegen de kou", "Douchespullen", "Ibuprofen of paracetamol", "Pleisters en blarenpleisters",
+      "Elastisch verband of brace", "Spierbalsem", "Oordopjes (voor goed slapen)", "Eigen medicijnen", "Bril of lenzen"
+    ] },
+    { "cat": "Documenten en geld", "items": [
+      "Paspoort of ID-kaart", "Rijbewijs", "Kentekenbewijs", "Zorgpas met EHIC", "Pasje reisverzekering", "Betaalpas", "Wat contant geld voor hutten en fooi", "Reservering verblijf en skipassen"
+    ] },
+    { "cat": "Auto", "items": [
+      "Vignet", "Sneeuwkettingen", "IJskrabber en sneeuwborstel", "Antivries-ruitenvloeistof", "Hesjes, gevarendriehoek en EHBO-doos",
+      "Deken voor als je stilstaat", "Snacks en water voor onderweg", "Klein schepje (optioneel)", "Startkabels (optioneel)"
+    ] }
+  ],
+  "spot": [
+    "Een Nederlands kenteken met ski's op het dak", "Een dakkoffer", "Een Duits kenteken", "Een Oostenrijks kenteken", "Een sneeuwschuiver", "Een tunnel",
+    "Een kerk met uivormige toren", "Een houten chalet", "Een Gasthof", "Een besneeuwde berg", "Een skischans", "Een hertenbord",
+    "Een bord voor sneeuwkettingen", "Een gele wegenwachtauto", "Een Red Bull-reclame", "Een Mozart-reclame", "Een bevroren waterval", "Een Oostenrijkse vlag",
+    "Een paard met deken", "Een tractor met sneeuwschuiver", "Een skibus", "Een kerstboom met lichtjes", "Een pistenbully", "Een stoeltjeslift"
+  ],
+  "bingo": {
+    "piste": { "name": "Op de piste", "items": [
+      "Iemand valt uit de sleeplift", "Een skileraar met een rij kinderen", "Een pistenbully", "Iemand verkleed op de piste", "Een sneeuwkanon in actie",
+      "Een hond in de gondel", "Iemand die belt tijdens het skiën", "Ski's rechtop in de sneeuw bij een hut", "Kaiserschmarrn op tafel", "Een glühweinkraam",
+      "Iemand op ski's in een spijkerbroek", "Een helikopter", "Een snowboarder die midden op de piste zit", "Een langlaufer", "Een rodelaar",
+      "Een ijspegel van een meter", "Een stoeltjeslift met kap", "Iemand met een GoPro op de helm", "Een paard met slee", "Een gemzen- of steenbokbord",
+      "Après-ski-muziek op volle sterkte", "Een zwarte piste", "Iemand die zijn stok verliest in de lift", "Een kerstboom bij een hut", "Iemand die een selfie maakt op de top",
+      "Een skileraar die jodelt of zingt"
+    ] }
+  },
+  "quiz": {}
+}

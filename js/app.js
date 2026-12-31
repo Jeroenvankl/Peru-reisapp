@@ -629,6 +629,8 @@ function viewHome() {
   <button class="card reiscard" data-view="reis"><div class="row" style="justify-content:space-between"><b>Reisvoorbereiding</b><span class="small muted">${cs.done}/${cs.all} geregeld</span></div><div class="bar" style="margin-top:8px"><span style="width:${Math.round(cs.done / Math.max(1, cs.all) * 100)}%"></span></div>${cs.next ? `<div class="small" style="margin-top:6px">Volgende: <b>${esc(cs.next.t)}</b> <span class="muted">(vóór ${esc(fmtDate(cs.next.due, { day: "numeric", month: "short" }))})</span></div>` : ""}</button>
   ${es ? `<div class="card"><div class="row" style="justify-content:space-between"><b>Level ${lv} · ${LEVELS[lv - 1]}</b><span class="small muted">${lv >= LEVELS.length ? "max level!" : `nog ${hi - p.xp} XP tot ${LEVELS[lv]}`}</span></div><div class="bar xp" style="margin-top:8px"><span style="width:${pctXp}%"></span></div></div>` : PK().zinnen.length ? `<button class="card reiscard" data-view="spiek"><b>${esc(PK().taalnaam || "Handige zinnen")}</b><div class="small" style="margin-top:4px">${PK().zinnen.reduce((n, c) => n + c.rows.length, 0)} zinnen om te horen en na te zeggen, in de spiekbrief.</div></button>` : ""}
   ${needBackup ? `<button class="card span reiscard nudge" data-view="me"><b>Maak even een back-up</b><div class="small">Je voortgang staat alleen op dit apparaat. Met een back-up raak je niets kwijt als je telefoon het wist of als je een nieuwe krijgt.</div></button>` : ""}
+  ${!inTrip() && nextPlan() && toGo > 0 ? `<button class="card reiscard" data-rz="gplan"><b>Nu als eerste boeken</b><div class="small" style="margin-top:4px">${esc(nextPlan().t)}</div><div class="small muted" style="margin-top:4px">Bekijk het boekplan en vergelijk aanbieders</div></button>` : ""}
+  <button class="autoentry span" data-rz="auto"><b>🚗 Automodus</b><span>Voor in de auto: alles voorgelezen, donker scherm</span></button>
   <div class="span"><div class="pad"><h3>Snel een spelletje</h3></div>${es ? gameTiles(GAMES.slice(0, 2)) : `<div class="tiles">${DUELS.filter(g => g.id === "rit" || g.id === "wjn").map(g => `<button class="tile" style="background:${g.c};color:${ink(g.c)}" data-duel="${g.id}">${gIcon(g.id)}<div><h3>${g.t}</h3><small>${g.d}</small></div><span class="best">samen</span></button>`).join("")}</div>`}</div>
   </div>`;
 }
@@ -767,7 +769,8 @@ function viewMe() {
     <div class="tip" style="margin-top:12px">${good ? "Je gebruikt een natuurlijke stem (★)." : "<b>Klinkt de stem robotachtig?</b>"} Op een computer klinken de stemmen in <b>Microsoft Edge</b> het meest menselijk, en daar zitten ook Peruaanse bij: <i>Camila</i> en <i>Alex Online (Natural)</i>. Op een iPhone ga je naar Instellingen › Toegankelijkheid › Gesproken materiaal › Stemmen › Spaans en download je <i>Paulina</i> (Premium of Verbeterd). Zet je telefoon ook niet op stil.</div></div>
   <div class="card"><b>Reismodus</b><p class="small muted" style="margin:6px 0 8px">Vanaf de vertrekdatum toont het startscherm elke dag jullie programma, de boekingen en handige zinnen voor die dag. Hier kun je dat alvast bekijken.</p>
     <label class="row"><input type="checkbox" id="prev" ${S.previewTrip ? "checked" : ""}> Reismodus nu al tonen</label></div>
-  <div class="card" id="pgcard"><b>Spelvoortgang overzetten</b><p class="small muted" style="margin:6px 0 10px">Spelen jullie op twee telefoons? Stuur deze code naar de andere telefoon (bijvoorbeeld via WhatsApp of AirDrop) en plak hem daar. De voortgang wordt <b>samengevoegd</b>: per spel blijft het beste resultaat en de verste stap bewaard, ook bij de grote moordzaken. Er gaat niets verloren.</p>
+  <div class="card" id="pgcard"><b>Voortgang en reisgegevens overzetten</b><p class="small muted" style="margin:6px 0 10px">Spelen jullie op twee telefoons? Stuur deze code naar de andere telefoon (bijvoorbeeld via WhatsApp of AirDrop) en plak hem daar. De voortgang wordt <b>samengevoegd</b>: per spel blijft het beste resultaat en de verste stap bewaard, ook bij de grote moordzaken. Er gaat niets verloren.</p>
+    <label class="row small" style="margin:0 0 10px"><input type="checkbox" id="pgtrip" checked> Ook reisgegevens: schema, boekingen, boekplan, dagboekteksten en paklijsten (foto's niet)</label>
     <div class="row"><button class="btn" data-act2="pgshare">Deel mijn code</button><button class="btn" data-act2="pgcopy">Kopieer code</button></div>
     <textarea id="pgtext" rows="3" placeholder="Plak hier de code van de andere telefoon" style="width:100%;margin-top:10px" aria-label="Voortgangscode"></textarea><button class="btn" data-act2="pgimp" style="margin-top:8px">Voeg samen</button>
     <div id="pgmsg" class="small" role="status" style="margin-top:8px">${esc(pgNote)}</div></div>
@@ -808,12 +811,13 @@ async function pgUnpack(code) {
   if (code.startsWith("VAMOSZ:")) { const bin = atob(code.slice(7)), u = Uint8Array.from(bin, c => c.charCodeAt(0)); return await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text(); }
   throw new Error("code");
 }
-async function pgExport() { const o = {}; PG_KEYS.forEach(k => { if (S[k] !== undefined) o[k] = S[k]; }); return pgPack(JSON.stringify({ t: "vamos-voortgang", v: 1, d: dayKey(), g: o })); }
+async function pgExport() { const o = {}; PG_KEYS.forEach(k => { if (S[k] !== undefined) o[k] = S[k]; }); const withTrip = !$("pgtrip") || $("pgtrip").checked; return pgPack(JSON.stringify({ t: "vamos-voortgang", v: 2, d: dayKey(), g: o, r: withTrip ? tripExportObj() : null })); }
 async function pgImport(code) {
   let d; try { d = JSON.parse(await pgUnpack(code)); } catch (e) { return "Dit is geen geldige voortgangscode. Kopieer de hele code, inclusief VAMOS aan het begin."; }
   if (!d || d.t !== "vamos-voortgang" || !d.g) return "Dit is geen voortgangscode van deze app.";
   PG_KEYS.forEach(k => { if (d.g[k] !== undefined) S[k] = S[k] === undefined ? d.g[k] : pgMerge(S[k], d.g[k]); });
-  normalize(); save(); return "Samengevoegd! Jullie voortgang van beide telefoons staat nu hier.";
+  if (d.r) tripImportObj(d.r);
+  normalize(); save(); return d.r ? "Samengevoegd! Spelvoortgang en reisgegevens (schema, boekingen, boekplan, dagboekteksten en paklijsten) van beide telefoons staan nu hier. Foto's gaan niet mee." : "Samengevoegd! Jullie voortgang van beide telefoons staat nu hier.";
 }
 
 /* ================= REIZEN: meerdere reizen, elk met een eigen reispakket ================= */
@@ -859,6 +863,9 @@ const peruPk = () => ({ id: "peru", naam: "Peru", land: "Peru", vlag: "🇵🇪"
   plekken: PLACES, kaart: PERU_MAP, opdrachten: TASKS, eten: FOODS, checklist: CHECKLIST, paklijst: PACKLIST, bingo: BINGO_ED, spot: SPOT_PERU, quiz: REIS_Q, zinnen: [], mascotte: "llama", builtin: true });
 const algPk = () => ({ id: "algemeen", naam: "Algemene reis (zonder reisgids)", land: "het buitenland", vlag: "🌍", titel: "Op reis!", taal: null, taalcode: "", taalnaam: "", thema: null, tijdzone: "",
   valuta: null, alarm: [], ambassade: "", plekken: [], kaart: null, opdrachten: [], eten: [], checklist: GEN_CHECK, paklijst: [], bingo: { onderweg: { name: "Onderweg", items: SPOT_GEN } }, spot: SPOT_GEN, quiz: {}, zinnen: [], builtin: true });
+/* ingebouwde reispakketten: kies je gewoon bij een nieuwe reis, zonder bestand */
+const BUILTIN_PK = { "oostenrijk-ski": {"type":"vamos-reispakket","versie":"1.0","id":"oostenrijk-ski","naam":"Oostenrijk · skiën","land":"Oostenrijk","vlag":"🇦🇹","titel":"Servus, Flachau!","taal":"de","taalcode":"de-AT","taalnaam":"Oostenrijks Duits","thema":{"kleur":"#1d3f72","kleur2":"#2f62a8"},"tijdzone":"Europe/Vienna","paklijstCompleet":true,"alarm":[["Europees alarmnummer","112"],["Ambulance","144"],["Bergredding","140"],["Politie","133"],["Brandweer","122"]],"ambassade":"","plekken":[{"id":"flachau","n":"Flachau","lat":47.3447,"lon":13.3917,"zoek":"flachau","weetjes":["Flachau hoort bij Snow Space Salzburg, samen met Wagrain en St. Johann-Alpendorf, en dat weer bij de grote skipas Ski amadé.","Skilegende Hermann Maier, de 'Herminator', groeide op in Flachau.","Elk jaar in januari rijden de vrouwen hier een wereldbekerslalom onder flutlicht: de beroemde nachtslalom."]},{"id":"wagrain","n":"Wagrain","lat":47.3355,"lon":13.299,"zoek":"wagrain","weetjes":["Joseph Mohr, de tekstschrijver van 'Stille Nacht', was hier pastoor en ligt in Wagrain begraven."]},{"id":"altenmarkt","n":"Altenmarkt","lat":47.3786,"lon":13.4228,"zoek":"altenmarkt","weetjes":[]},{"id":"zauchensee","n":"Zauchensee","lat":47.299,"lon":13.4594,"zoek":"zauchensee","weetjes":["In Zauchensee worden wereldbekerwedstrijden afdaling voor vrouwen verreden."]},{"id":"salzburg","n":"Salzburg","lat":47.8095,"lon":13.055,"zoek":"salzburg","weetjes":["Mozart werd in 1756 in Salzburg geboren, in de Getreidegasse.","Red Bull heeft zijn hoofdkantoor vlak bij Salzburg, in Fuschl am See."]}],"zinnen":[{"cat":"Begroeten en beleefd","rows":[["Grüß Gott!","Goedendag (heel gewoon in Oostenrijk)","gruus got"],["Servus!","Hoi / doei (informeel)","zèrvoes"],["Danke schön!","Dankjewel","dangke sjeun"],["Bitte schön.","Alsjeblieft / graag gedaan",""],["Entschuldigung!","Sorry / pardon","ent-sjoel-dichoeng"],["Auf Wiederschauen!","Tot ziens (Oostenrijks)","auf vieder-sjauen"]]},{"cat":"Op de piste","rows":[["Wo ist die Talstation?","Waar is het dalstation?",""],["Ist die Piste offen?","Is de piste open?",""],["Eine Pistenkarte, bitte.","Een pistekaart, graag.",""],["Wo ist das Skidepot?","Waar is de skiberging?",""],["Achtung, Lawinengefahr!","Let op, lawinegevaar!",""],["Wie lange ist die Wartezeit?","Hoe lang is de wachttijd?",""]]},{"cat":"Op de hut en uit eten","rows":[["Einen Tisch für zwei, bitte.","Een tafel voor twee, graag.",""],["Zwei Glühwein, bitte.","Twee glühwein, graag.","gluu-vain"],["Einen Kaiserschmarrn zum Teilen, bitte.","Eén Kaiserschmarrn om te delen, graag.",""],["Zahlen, bitte!","Mogen we afrekenen?","tsaa-len"],["Kann ich mit Karte zahlen?","Kan ik met de pas betalen?",""],["Prost!","Proost!",""],["Das war sehr lecker!","Dat was heel lekker!",""]]},{"cat":"Nood en hulp","rows":[["Hilfe!","Help!",""],["Ich bin gestürzt.","Ik ben gevallen.",""],["Bitte rufen Sie die Bergrettung!","Bel alstublieft de bergredding!",""],["Ich habe Schmerzen im Knie.","Ik heb pijn in mijn knie.",""],["Wo ist die nächste Apotheke?","Waar is de dichtstbijzijnde apotheek?",""]]},{"cat":"Oostenrijkse woorden","rows":[["Jause","Tussendoortje of eenvoudige maaltijd",""],["Erdäpfel","Aardappelen",""],["Paradeiser","Tomaten",""],["Topfen","Kwark",""],["Hütte","Berghut met eten en drinken",""],["Schmankerl","Lekkernij",""]]}],"opdrachten":["Bestel vandaag alles in het Duits","Zeg tegen iemand in de lift Grüß Gott","Eet een Kaiserschmarrn op een berghut","Film samen een afdaling met de GoPro, achter elkaar aan","Maak een foto bij het hoogste punt van de dag","Probeer een piste die je nog niet kende","Drink een Skiwasser of Almdudler","Leer een Oostenrijks woord en gebruik het","Neem de eerste lift van de dag","Rodel of wandel een stuk in de avond","Speel 's avonds een escape-room- of Mysteriekamer-spel","Kies samen de mooiste GoPro-clip van de dag"],"eten":[{"cat":"Op de hut","items":[["kaiserschmarrn","Kaiserschmarrn","Gescheurde pannenkoek met poedersuiker en appelmoes of pruimencompote"],["germknoedel","Germknödel","Gestoomde gistknoedel met maanzaad, boter en pruimenjam"],["kasnocken","Kasnocken","Pasta-knoedeltjes met pittige kaas en gebakken ui"],["gulaschsuppe","Gulaschsuppe","Stevige soep met rundvlees en paprika"],["kaspress","Kaspressknödelsuppe","Bouillon met een geperste kaasknoedel"],["apfelstrudel","Apfelstrudel","Appelstrudel, vaak met vanillesaus"]]},{"cat":"In het dal","items":[["schnitzel","Wiener Schnitzel","Dun gepaneerd kalfsvlees met citroen"],["tafelspitz","Tafelspitz","Gekookt rundvlees met appel-mierikswortelsaus"],["kaesespaetzle","Käsespätzle","Spätzle met kaas en krokante ui"],["brettljause","Brettljause","Plank met worst, spek, kaas en brood"]]},{"cat":"Drinken","items":[["gluehwein","Glühwein","Warme gekruide wijn"],["jagertee","Jagertee","Thee met rum en kruiden (stevig!)"],["skiwasser","Skiwasser","Frambozensiroop met water en citroen"],["almdudler","Almdudler","Oostenrijkse kruidenlimonade"],["zirbe","Zirbenschnaps","Likeur van de alpenden"]]}],"checklist":[{"cat":"Auto","items":[{"id":"vignet","t":"Vignet voor Oostenrijk geregeld","w":0,"info":"Voor 2 t/m 10 januari past de 10-dagenvignet: die is ook bij online kopen in de ASFINAG-shop of -app meteen geldig. Let op: een online gekochte 2-maanden- of jaarvignet geldt pas na 18 dagen. Kentekenplaat goed invullen."},{"id":"winterbanden","t":"Winterbanden met voldoende profiel","w":0,"info":"In Oostenrijk (en Duitsland) verplicht bij winterse omstandigheden."},{"id":"kettingen","t":"Sneeuwkettingen in de auto en één keer thuis geoefend","w":0},{"id":"veiligheid","t":"Hesjes, gevarendriehoek en EHBO-doos in de auto","w":0,"info":"In Oostenrijk verplicht."},{"id":"antivries","t":"Ruitenvloeistof met antivries tot -20 °C","w":0}]},{"cat":"Skiën","items":[{"id":"skipas","t":"Skipassen geregeld (Snow Space Salzburg of Ski amadé)","w":0},{"id":"service","t":"Ski's geslepen en gewaxt","w":0},{"id":"verzekering","t":"Reisverzekering dekt wintersport en bergingskosten","w":0},{"id":"ehic","t":"Zorgpas met Europese zorgverzekeringskaart (EHIC) bij je","w":0}]},{"cat":"Thuis en vertrek","items":[{"id":"films","t":"Films en series op de iPad gedownload","w":0},{"id":"gopro","t":"GoPro-accu's geladen en geheugenkaarten leeg","w":0},{"id":"nood","t":"Noodkaart in de app ingevuld","w":0},{"id":"adres","t":"Adres en aankomsttijd van het verblijf bij de hand","w":0}]}],"paklijst":[{"cat":"Skispullen","items":["Ski's","Skistokken","Skischoenen (in de skischoentas)","Skitas of skibox","Helm","Skibril","Extra lens voor slecht zicht","Zonnebril","Skihandschoenen","Tweede paar handschoenen of wanten","Skisokken (4 paar)","Nekwarmer of buff (2)","Balaclava voor de koudste dagen","Skipas-houder","Klein rugzakje voor op de berg","Handwarmers (chemisch)","Zonnebrand SPF 50","Lippenbalsem met SPF"]},{"cat":"Laagjes voor de piste","items":["Skijas","Skibroek","Thermoshirt (2)","Thermobroek (2)","Fleece of midlayer (2)","Dunne bodywarmer of donsjasje"]},{"cat":"In het dal en 's avonds","items":["Winterlaarzen met goed profiel","Anti-slipspikes voor gladde paden","Warme muts","Ondergoed (9)","Gewone sokken","Broeken (2)","Truien (2)","Shirts","Outfit voor après-ski en uit eten","Pyjama","Pantoffels of sloffen","Zwemkleding voor zwembad of wellness","Badjas en saunahanddoek"]},{"cat":"Wandelen, rodelen en langlaufen","items":["Waterdichte overbroek of de skibroek","Kleine thermosfles","Hoofdlamp voor een avondrodel","Gamaschen (optioneel)"]},{"cat":"GoPro","items":["GoPro","Helm-mount (plak- of bandmount)","Borstharnas","Grip of selfiestick","Extra accu's (2 à 3)","Laadstation voor accu's","Reserve-microSD-kaart","Lensdoekje","Anti-condensstrips"]},{"cat":"Elektronica","items":["Telefoons en opladers","Powerbanks (2)","iPad en oplader","Koptelefoons","Koptelefoonsplitter of Bluetooth-adapter","USB-C-laadblok met meerdere poorten","Kort verlengsnoer of stekkerdoos","Bluetooth-speaker","Autolader en telefoonhouder"]},{"cat":"Spelletjes en avonden","items":["Escape-room- of Exit-spel","Coöperatief kaartspel","Spel kaarten","Dobbelstenen en scoreblok","Puzzelboekje","Leesboek of e-reader"]},{"cat":"Toilettas en EHBO","items":["Tandenborstel en tandpasta","Deodorant","Vette crème tegen de kou","Douchespullen","Ibuprofen of paracetamol","Pleisters en blarenpleisters","Elastisch verband of brace","Spierbalsem","Oordopjes (voor goed slapen)","Eigen medicijnen","Bril of lenzen"]},{"cat":"Documenten en geld","items":["Paspoort of ID-kaart","Rijbewijs","Kentekenbewijs","Zorgpas met EHIC","Pasje reisverzekering","Betaalpas","Wat contant geld voor hutten en fooi","Reservering verblijf en skipassen"]},{"cat":"Auto","items":["Vignet","Sneeuwkettingen","IJskrabber en sneeuwborstel","Antivries-ruitenvloeistof","Hesjes, gevarendriehoek en EHBO-doos","Deken voor als je stilstaat","Snacks en water voor onderweg","Klein schepje (optioneel)","Startkabels (optioneel)"]}],"spot":["Een Nederlands kenteken met ski's op het dak","Een dakkoffer","Een Duits kenteken","Een Oostenrijks kenteken","Een sneeuwschuiver","Een tunnel","Een kerk met uivormige toren","Een houten chalet","Een Gasthof","Een besneeuwde berg","Een skischans","Een hertenbord","Een bord voor sneeuwkettingen","Een gele wegenwachtauto","Een Red Bull-reclame","Een Mozart-reclame","Een bevroren waterval","Een Oostenrijkse vlag","Een paard met deken","Een tractor met sneeuwschuiver","Een skibus","Een kerstboom met lichtjes","Een pistenbully","Een stoeltjeslift"],"bingo":{"piste":{"name":"Op de piste","items":["Iemand valt uit de sleeplift","Een skileraar met een rij kinderen","Een pistenbully","Iemand verkleed op de piste","Een sneeuwkanon in actie","Een hond in de gondel","Iemand die belt tijdens het skiën","Ski's rechtop in de sneeuw bij een hut","Kaiserschmarrn op tafel","Een glühweinkraam","Iemand op ski's in een spijkerbroek","Een helikopter","Een snowboarder die midden op de piste zit","Een langlaufer","Een rodelaar","Een ijspegel van een meter","Een stoeltjeslift met kap","Iemand met een GoPro op de helm","Een paard met slee","Een gemzen- of steenbokbord","Après-ski-muziek op volle sterkte","Een zwarte piste","Iemand die zijn stok verliest in de lift","Een kerstboom bij een hut","Iemand die een selfie maakt op de top","Een skileraar die jodelt of zingt"]}},"quiz":{}} };
+const TZ_LIST = [["Europe/Amsterdam", "Zelfde tijd als Nederland"], ["Europe/London", "Londen, Dublin"], ["Europe/Lisbon", "Lissabon"], ["Atlantic/Canary", "Canarische Eilanden"], ["Atlantic/Reykjavik", "IJsland"], ["Europe/Athens", "Griekenland, Finland"], ["Europe/Istanbul", "Turkije"], ["Africa/Cairo", "Egypte"], ["Africa/Nairobi", "Kenia, Tanzania"], ["Africa/Johannesburg", "Zuid-Afrika"], ["Asia/Dubai", "Dubai, Oman"], ["Asia/Kolkata", "India, Sri Lanka"], ["Asia/Kathmandu", "Nepal"], ["Asia/Bangkok", "Thailand, Vietnam, Laos"], ["Asia/Singapore", "Singapore, Maleisië, Bali"], ["Asia/Tokyo", "Japan, Korea"], ["Australia/Perth", "West-Australië"], ["Australia/Sydney", "Oost-Australië"], ["Pacific/Auckland", "Nieuw-Zeeland"], ["America/Halifax", "Canada (oost)"], ["America/New_York", "New York, Toronto"], ["America/Chicago", "Chicago"], ["America/Denver", "Denver, Rocky Mountains"], ["America/Los_Angeles", "Los Angeles, Vancouver"], ["America/Mexico_City", "Mexico"], ["America/Bogota", "Colombia"], ["America/Lima", "Peru, Ecuador"], ["America/Santiago", "Chili"], ["America/Sao_Paulo", "Brazilië"]];
 const reEsc = s => String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const isHex = c => /^#[0-9a-f]{6}$/i.test(String(c || ""));
 /* donkerder maken tot witte tekst goed leesbaar is (contrast 4,5 of meer) */
@@ -887,18 +894,26 @@ function fillPk(p) {
     plekken, kaart: null, opdrachten: arr(p.opdrachten).map(t => str(t, 200)).filter(Boolean),
     eten: cats(p.eten, it => Array.isArray(it) && it[0] ? [str(String(it[0]), 60), str(it[1] || it[0], 80), str(it[2], 200)] : null),
     checklist: arr(p.checklist).length ? cats(p.checklist, it => it && it.t ? { id: "pk-" + str(String(it.id || it.t), 80), t: str(it.t, 200), w: Math.max(0, Math.min(52, +it.w || 0)), info: str(it.info, 300) } : null) : GEN_CHECK,
-    paklijst: cats(p.paklijst, it => str(it, 80)), bingo, spot: spot.length >= 16 ? spot : [...spot, ...SPOT_GEN], quiz,
+    paklijst: cats(p.paklijst, it => str(it, 80)), compleet: !!p.paklijstCompleet, bingo, spot: spot.length >= 16 ? spot : [...spot, ...SPOT_GEN], quiz,
     zinnen: arr(p.zinnen).filter(c => c && c.cat).map(c => ({ cat: str(c.cat, 60), rows: arr(c.rows).filter(r => Array.isArray(r) && r[0]).map(r => [str(r[0], 200), str(r[1], 200), str(r[2], 200)]) })).filter(c => c.rows.length),
     versie: str(String(p.versie || p.version || ""), 20) };
 }
 const PKC = {};
 function pkOf(id) {
   if (PKC[id]) return PKC[id];
-  const pk = id === "peru" ? peruPk() : S.pakketten && S.pakketten[id] ? fillPk(S.pakketten[id]) : algPk();
+  const pk = id === "peru" ? peruPk() : S.pakketten && S.pakketten[id] ? fillPk(S.pakketten[id]) : BUILTIN_PK[id] ? Object.assign(fillPk(BUILTIN_PK[id]), { builtin: true }) : algPk();
   return (PKC[id] = pk);
 }
 const curRec = () => S.trips.find(t => t.id === S.curTrip) || S.trips[0];
-const PK = () => pkOf(curRec().pk);
+/* bij een algemene reis vul je zelf land, vlag, tijdzone, alarmnummer en kleur in */
+function pkFor(r) {
+  const pk = pkOf(r.pk), e = r.eigen;
+  if (r.pk !== "algemeen" || !e) return pk;
+  const land = String(e.land || "").trim();
+  return Object.assign({}, pk, { land: land || pk.land, naam: land || pk.naam, vlag: e.vlag || pk.vlag, titel: land ? "Op naar " + land + "!" : pk.titel,
+    tijdzone: e.tz || "", alarm: e.alarm ? [["Alarmnummer", e.alarm]] : [], thema: isHex(e.kleur) ? { kleur: darkEnough(e.kleur), kleur2: darkEnough(e.kleur) } : null });
+}
+const PK = () => pkFor(curRec());
 const TD = () => S.tripData[curRec().id];
 const isEs = () => PK().taal === "es" || !!S.spaansAltijd;
 const RQ = () => PK().quiz || {};
@@ -914,7 +929,7 @@ function autoTripId() {
 const curTripId = () => S.pin && S.trips.some(t => t.id === S.pin) ? S.pin : autoTripId();
 const fill24 = items => { let a = shuffle(items); while (a.length < 24) a = a.concat(shuffle(SPOT_GEN)); return [...new Set(a)].slice(0, 24); };
 function normTD(td, rec) {
-  const pk = pkOf(rec.pk);
+  const pk = pkFor(rec);
   td.trip = Object.assign({ done: {}, custom: [], packs: { a: {}, b: {} }, extraPack: [], bookings: [], days: [] }, td.trip || {});
   td.trip.packs = td.trip.packs || {}; td.trip.packs.a = td.trip.packs.a || {}; td.trip.packs.b = td.trip.packs.b || {};
   td.journal = td.journal || {}; td.taste = td.taste || {}; td.tasteOwn = Array.isArray(td.tasteOwn) ? td.tasteOwn : []; td.tasks = td.tasks || {};
@@ -922,7 +937,9 @@ function normTD(td, rec) {
   if (!pk.bingo[td.bingo.ed] || !Array.isArray(td.bingo.items) || td.bingo.items.length !== 24) { const k = Object.keys(pk.bingo)[0]; td.bingo = { ed: k, items: k === "peru" && typeof BINGO !== "undefined" ? BINGO.slice(0, 24) : fill24(pk.bingo[k].items), cells: {} }; }
   td.rit = td.rit && Array.isArray(td.rit.items) && td.rit.items.length === 16 ? td.rit : null;
   td.nood = td.nood || {};
-  if (!Array.isArray(td.packSel)) td.packSel = ["basis", ...(pk.paklijst.length ? ["pk"] : [])];
+  if (!Array.isArray(td.trip.plan)) td.trip.plan = pk.id === "peru" ? PERU_PLAN.map(p => Object.assign({}, p, { status: "open", opts: [] })) : [];
+  td.trip.plan.forEach(p => { p.opts = Array.isArray(p.opts) ? p.opts : []; if (!PLAN_STATUS[p.status]) p.status = "open"; });
+  if (!Array.isArray(td.packSel)) td.packSel = pk.compleet && pk.paklijst.length ? ["pk"] : ["basis", ...(pk.paklijst.length ? ["pk"] : [])];
   td.koers = +td.koers > 0 ? +td.koers : 0;
   return td;
 }
@@ -949,13 +966,14 @@ function normTrips() {
   }
   S.tripData = S.tripData || {};
   S.trips = S.trips.filter(t => t && t.id && /^\d{4}-\d{2}-\d{2}$/.test(t.depart));
-  S.trips.forEach(t => { if (t.pk !== "peru" && t.pk !== "algemeen" && !S.pakketten[t.pk]) t.pk = "algemeen"; S.tripData[t.id] = normTD(S.tripData[t.id] || {}, t); });
+  S.trips.forEach(t => { if (t.pk !== "peru" && t.pk !== "algemeen" && !BUILTIN_PK[t.pk] && !S.pakketten[t.pk]) t.pk = "algemeen"; S.tripData[t.id] = normTD(S.tripData[t.id] || {}, t); });
   S.packTpl = S.packTpl && Array.isArray(S.packTpl.tpls) ? S.packTpl : { tpls: JSON.parse(JSON.stringify(TPL_DEFAULT)), vast: [] };
   S.packTpl.vast = Array.isArray(S.packTpl.vast) ? S.packTpl.vast : [];
   S.noodMe = Object.assign({ verz: "", polis: "", verzTel: "", iceNaam: "", iceTel: "", med: { a: "", b: "" } }, S.noodMe || {});
   S.noodMe.med = S.noodMe.med || { a: "", b: "" };
   if (S.pin && !S.trips.some(t => t.id === S.pin)) S.pin = null;
-  S.curTrip = null; syncTrip(true);
+  S.drempel = Object.assign({}, DREMPEL_DEF, S.drempel || {});
+  S.curTrip = null; syncTrip(true); applyAuto();
   if (mig) save();
 }
 function applyTheme() {
@@ -1014,21 +1032,29 @@ function tripStats(r) {
   const td = S.tripData[r.id] || {}, js = Object.values(td.journal || {}).filter(j => j && (j.hl || j.txt || j.eten || j.stars || (j.ph || []).length));
   return { days: daysBetween(r.depart, recEnd(r)) + 1, dj: js.length, ph: js.reduce((n, j) => n + (j.ph || []).length, 0), tasted: Object.values(td.taste || {}).filter(t => t && (t.a || t.b)).length };
 }
-const pkOptions = sel => [["peru", "Peru (ingebouwd)"], ...Object.values(S.pakketten).map(p => [p.id, `${p.naam || p.id}${p.versie ? " · versie " + p.versie : ""}`]), ["algemeen", "Algemene reis (zonder reisgids)"]].map(([v, n]) => `<option value="${esc(v)}" ${v === sel ? "selected" : ""}>${esc(n)}</option>`).join("");
+const pkOptions = sel => [["peru", "Peru (ingebouwd)"], ...Object.entries(BUILTIN_PK).filter(([k]) => !S.pakketten[k]).map(([k, v]) => [k, `${v.naam} (ingebouwd)`]), ...Object.values(S.pakketten).map(p => [p.id, `${p.naam || p.id}${p.versie ? " · versie " + p.versie : ""}`]), ["algemeen", "Algemene reis (zonder reisgids)"]].map(([v, n]) => `<option value="${esc(v)}" ${v === sel ? "selected" : ""}>${esc(n)}</option>`).join("");
+function eigenFields(pre, r) {
+  const e = (r && r.eigen) || {}, tz = e.tz || "";
+  return `<details class="eigen" ${r && r.pk === "algemeen" ? "open" : ""}><summary class="small"><b>Eigen bestemming</b> (voor een Algemene reis)</summary>
+    <div class="two"><label>Land of streek<input id="${pre}_land" value="${esc(e.land || "")}" placeholder="Bijv. IJsland"></label><label>Vlag (emoji)<input id="${pre}_vlag" value="${esc(e.vlag || "")}" placeholder="🇮🇸" maxlength="16"></label></div>
+    <label>Tijdzone<select id="${pre}_tz"><option value="">Geen klok tonen</option>${TZ_LIST.map(([v, n]) => `<option value="${v}" ${v === tz ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></label>
+    <div class="two"><label>Alarmnummer<input id="${pre}_alarm" value="${esc(e.alarm || "")}" placeholder="112" inputmode="tel"></label><label>Kleur van het thema<input type="color" id="${pre}_kleur" value="${isHex(e.kleur) ? e.kleur : "#1d3f72"}"></label></div></details>`;
+}
+const readEigen = pre => { const g = x => ($(pre + "_" + x) ? $(pre + "_" + x).value : "").trim(); const o = { land: g("land").slice(0, 40), vlag: g("vlag").slice(0, 16), tz: TZ_LIST.some(t => t[0] === g("tz")) ? g("tz") : "", alarm: g("alarm").replace(/[^\d+ ]/g, "").slice(0, 20), kleur: isHex(g("kleur")) ? g("kleur") : "" }; return o.land || o.vlag || o.tz || o.alarm ? o : null; };
 function viewTrips() {
   storeTrip();
   const cid = S.curTrip, sorted = [...S.trips].sort((a, b) => a.depart < b.depart ? -1 : 1);
   const groups = [["nu", "Nu onderweg"], ["gepland", "Gepland"], ["geweest", "Archief"]];
   const all = S.trips.map(tripStats), tot = all.reduce((o, s) => ({ d: o.d + s.days, dj: o.dj + s.dj, ph: o.ph + s.ph }), { d: 0, dj: 0, ph: 0 });
-  const card = r => { const pk = pkOf(r.pk), st = tripStatus(r), s = tripStats(r), f = { day: "numeric", month: "short", year: "numeric" };
+  const card = r => { const pk = pkFor(r), st = tripStatus(r), s = tripStats(r), f = { day: "numeric", month: "short", year: "numeric" };
     return `<div class="card tripcard ${r.id === cid ? "on" : ""}"><div class="row" style="flex-wrap:nowrap;align-items:flex-start;gap:12px"><span class="tflag" aria-hidden="true">${esc(pk.vlag)}</span><div style="flex:1"><b class="tname">${esc(r.naam)}</b>
       <div class="small muted">${esc(fmtDate(r.depart, f))} – ${esc(fmtDate(recEnd(r), f))} · ${s.days} dagen</div>
       <div class="small">${st === "gepland" ? `Nog ${daysBetween(dayKey(), r.depart)} dagen` : st === "nu" ? "Nu onderweg" : `${s.dj} ${s.dj === 1 ? "dag" : "dagen"} in het dagboek · ${s.ph} foto's${s.tasted ? ` · ${s.tasted} gerechten geproefd` : ""}`}</div>
       <div class="small muted">Reisgids: ${esc(pk.naam)}</div></div>${r.id === cid ? `<span class="tag3">in beeld</span>` : ""}</div>
-      <div class="row" style="margin-top:10px">${r.id !== cid ? `<button class="btn" data-rz="pin|${esc(r.id)}">Bekijk deze reis</button>` : ""}<button class="btn" data-rz="edit|${esc(r.id)}" aria-expanded="${tEdit === r.id}">${tEdit === r.id ? "Sluit" : "Wijzig"}</button></div>
+      <div class="row" style="margin-top:10px">${r.id !== cid ? `<button class="btn" data-rz="pin|${esc(r.id)}">Bekijk deze reis</button>` : ""}${st !== "gepland" && s.dj ? `<button class="btn" data-rz="tb|${esc(r.id)}">▶ Terugblik</button>` : ""}<button class="btn" data-rz="edit|${esc(r.id)}" aria-expanded="${tEdit === r.id}">${tEdit === r.id ? "Sluit" : "Wijzig"}</button></div>
       ${tEdit === r.id ? `<form id="tform-${esc(r.id)}" class="form tedit" data-tid="${esc(r.id)}"><label>Naam<input id="te_n" required value="${esc(r.naam)}"></label>
         <div class="two"><label>Vertrek<input type="date" id="te_d" required value="${esc(r.depart)}"></label><label>Terug<input type="date" id="te_e" value="${esc(r.end || "")}"></label></div>
-        <label>Reisgids<select id="te_p">${pkOptions(r.pk)}</select></label><p class="small muted" style="margin:0">Laat Terug leeg, dan rekent de app met de laatste dag van het reisschema.</p>
+        <label>Reisgids<select id="te_p">${pkOptions(r.pk)}</select></label>${eigenFields("te", r)}<p class="small muted" style="margin:0">Laat Terug leeg, dan rekent de app met de laatste dag van het reisschema.</p>
         <div class="row"><button class="big green" type="submit" style="flex:1">Opslaan</button>${S.trips.length > 1 ? `<button class="btn" type="button" data-rz="del|${esc(r.id)}">Reis verwijderen</button>` : ""}</div></form>` : ""}</div>`; };
   const imported = Object.values(S.pakketten);
   return `<section class="hero lite" style="background:var(--teal)"><button class="back" data-view="reis">← Reis</button><h1>Mijn reizen</h1><div class="sub">Elke reis heeft een eigen schema, dagboek, paklijst en bingo. Na de terugkeer gaat een reis vanzelf naar het archief en telt de app af naar de volgende.</div></section><div class="stripe"></div>
@@ -1039,7 +1065,8 @@ function viewTrips() {
     <form id="ntrip" class="form"><label>Naam<input id="nt_n" required placeholder="Bijv. Nieuw-Zeeland 2028"></label>
     <div class="two"><label>Vertrek<input type="date" id="nt_d" required></label><label>Terug<input type="date" id="nt_e"></label></div>
     <label>Reisgids<select id="nt_p">${pkOptions(imported.length ? imported[imported.length - 1].id : "algemeen")}</select></label>
-    <p class="small muted" style="margin:0">Is de reisgids voor deze bestemming er nog niet? Kies dan Algemene reis. Je kunt later een reispakket importeren en het hier bij Wijzig koppelen.</p>
+    <p class="small muted" style="margin:0">Staat je bestemming er niet tussen? Kies Algemene reis en vul hieronder land, vlag, tijdzone en kleur in. Dan krijg je ook de algemene checklist, de paklijst-sjablonen, het dagboek, de noodkaart en de spellen.</p>
+    ${eigenFields("nt", { pk: "algemeen" })}
     <button class="big green" type="submit">Reis toevoegen</button></form></details>
   <details class="card"><summary><b>Reispakket importeren</b></summary>
     <p class="small muted">Een reispakket is een bestand met de reisgids voor één land: thema en kleuren, taal en zinnen, plekken met weetjes, checklist, paklijst, bingo, noodnummers en tijdzone. Persoonlijke gegevens horen er niet in: die importeer je per reis onder Reis › Delen.</p>
@@ -1205,6 +1232,19 @@ function ritShow(msg) {
 
 /* ---------- klikken, formulieren en invoer van dit deel ---------- */
 function rzAct(a, x, y, z, el) {
+  const P = () => (S.trip.plan || []).find(q => q.id === x);
+  if (a === "auto") return openAuto();
+  if (a === "tb") return openTb(x);
+  if (a === "gplan") { cur = "reis"; sub = null; tripSub = "plan"; planOpen = (nextPlan() || {}).id || null; render(); scrollTo(0, 0); return; }
+  if (a === "popen") { planOpen = planOpen === x ? null : x; planArm = null; if (cur !== "reis" || tripSub !== "plan") { cur = "reis"; tripSub = "plan"; } render(); const c = document.querySelector(`[data-rz="popen|${x}"]`); if (c && planOpen) c.closest(".planitem").scrollIntoView({ block: "start" }); return; }
+  if (a === "pdone") { const it = P(); if (it) { it.status = "geboekt"; save(); render(); } return; }
+  if (a === "preopen") { const it = P(); if (it) { it.status = it.opts.length ? "vergelijk" : "open"; save(); render(); } return; }
+  if (a === "pup" || a === "pdown") { const pl = S.trip.plan, i = pl.findIndex(q => q.id === x), j = a === "pup" ? i - 1 : i + 1; if (i < 0 || j < 0 || j >= pl.length) return; [pl[i], pl[j]] = [pl[j], pl[i]]; save(); render(); const b = document.querySelector(`[data-rz="${a}|${x}"]`); if (b && !b.disabled) b.focus(); return; }
+  if (a === "pdel") { if (planArm !== x) { planArm = x; render(); return; } S.trip.plan = S.trip.plan.filter(q => q.id !== x); planArm = null; planOpen = null; save(); render(); return; }
+  if (a === "odel") { const it = P(); if (it) { it.opts = it.opts.filter(o => o.id !== y); if (it.keuze === y) it.keuze = null; if (!it.opts.length && it.status === "vergelijk") it.status = "open"; save(); render(); } return; }
+  if (a === "okies") { const it = P(), o = it && it.opts.find(q => q.id === y); if (!o) return;
+    const b = { id: uid(), type: TYPES[it.type] ? it.type : "overig", title: `${it.t} · ${o.naam}`, date: "", time: "", place: "", ref: "", link: o.link || "", notes: `Gekozen via het boekplan.${o.prijs ? ` Totaalprijs € ${money(+o.prijs)}.` : ""}${o.notitie ? " " + o.notitie : ""}` };
+    S.trip.bookings.push(b); it.status = "geboekt"; it.keuze = o.id; it.bid = b.id; save(); sGood(); render(); toast(`Bij Geboekt gezet. Vul daar de datum en het boekingsnummer aan.`); return; }
   if (a === "pin") { S.pin = x === autoTripIdNoPin() ? null : x; tEdit = null; rzNote = ""; syncTrip(); save(); cur = "home"; sub = null; tripSub = null; render(); scrollTo(0, 0); return; }
   if (a === "unpin") { S.pin = null; syncTrip(); save(); tripSub = null; render(); scrollTo(0, 0); return; }
   if (a === "edit") { tEdit = tEdit === x ? null : x; rzArm = null; render(); return; }
@@ -1237,15 +1277,26 @@ stage.addEventListener("click", e => {
     if (after > before) { sWin(); confetti(); return ritShow(full ? "Volle kaart! Jullie hebben alles gespot." : "Bingo! Een hele rij."); }
     if (S.rit.on[i]) sGood(); return ritShow(); }
   if (a === "rnew") { newRit(); return ritShow("Nieuwe kaart. Goede rit!"); }
+  if (a === "atog") { S.auto = !S.auto; applyAuto(); save(); return autoShow(); }
+  if (a === "amyst") return mystOpen(x);
+  if (a === "arit") return openRit();
+  if (R.kind === "tb") { if (a === "tbprev") R.k = Math.max(0, R.k - 1); if (a === "tbnext") R.k = Math.min(R.slides.length, R.k + 1); if (a === "tbplay") { R.play = !R.play; if (R.play && R.k >= R.slides.length) R.k = 0; tbRun(); } if (a === "tbagain") { R.k = 0; R.play = true; tbRun(); } if (a === "tbprev" || a === "tbnext") R.play = false; return tbShow(); }
 }, true);
 document.addEventListener("submit", e => {
   const id = e.target.id, v = x => ($(x) ? $(x).value : "").trim();
-  if (id === "ntrip") { e.preventDefault(); if (!v("nt_n") || !v("nt_d")) return; const r = addTripRec(v("nt_n").slice(0, 60), v("nt_d"), v("nt_e"), v("nt_p") || "algemeen"); syncTrip(); save(); rzNote = `${r.naam} is toegevoegd.${S.curTrip === r.id ? "" : " De app telt eerst af naar de reis die het eerst komt."}`; render(); scrollTo(0, 0); }
+  if (id === "ntrip") { e.preventDefault(); if (!v("nt_n") || !v("nt_d")) return; const r = addTripRec(v("nt_n").slice(0, 60), v("nt_d"), v("nt_e"), v("nt_p") || "algemeen"); r.eigen = readEigen("nt"); normTD(S.tripData[r.id], r); syncTrip(); if (S.curTrip === r.id) applyTheme(); save(); rzNote = `${r.naam} is toegevoegd.${S.curTrip === r.id ? "" : " De app telt eerst af naar de reis die het eerst komt."}`; render(); scrollTo(0, 0); }
   if (id.startsWith("tform-")) { e.preventDefault(); const r = S.trips.find(t => t.id === e.target.dataset.tid); if (!r || !v("te_d")) return;
     r.naam = v("te_n").slice(0, 60) || r.naam; r.depart = v("te_d"); r.end = v("te_e") && v("te_e") >= r.depart ? v("te_e") : ""; const np = v("te_p") || r.pk;
-    if (np !== r.pk) { r.pk = np; normTD(S.tripData[r.id], r); }
+    r.eigen = readEigen("te");
+    if (np !== r.pk) { r.pk = np; delete S.tripData[r.id].packSel; normTD(S.tripData[r.id], r); }
     if (S.curTrip === r.id) { S.depart = r.depart; } storeTrip(); S.curTrip = null; syncTrip(true); tEdit = null; save(); rzNote = "Opgeslagen."; render(); scrollTo(0, 0); }
   if (id === "noodform") { e.preventDefault(); const me = S.noodMe; me.verz = v("nd_v"); me.polis = v("nd_p"); me.verzTel = v("nd_vt"); me.iceNaam = v("nd_in"); me.iceTel = v("nd_it"); me.med.a = v("nd_ma").slice(0, 1000); me.med.b = v("nd_mb").slice(0, 1000); TD().nood.amb = v("nd_a").slice(0, 1000); save(); render(); scrollTo(0, 0); }
+  if (id === "drform") { e.preventDefault(); const sc = num(v("dr_s")), rv = parseInt(v("dr_r"), 10); S.drempel = { score: sc !== null ? Math.max(0, Math.min(5, sc)) : 4.5, reviews: isFinite(rv) ? Math.max(0, rv) : 100, recent: $("dr_rc").checked, cc: $("dr_cc").checked, ann: $("dr_an").checked }; save(); render(); }
+  if (id === "pnew") { e.preventDefault(); const t = v("pn_t").slice(0, 120); if (!t) return; S.trip.plan.push({ id: "p-" + uid(), t, type: v("pn_type") || "overig", lic: $("pn_l").checked, status: "open", opts: [] }); save(); render(); }
+  if (id.startsWith("of-")) { e.preventDefault(); const it = (S.trip.plan || []).find(q => q.id === e.target.dataset.pid); if (!it) return; const f = e.target, g = x => f.querySelector("#" + x);
+    const n = (g("o_n").value || "").trim().slice(0, 80); if (!n) return; const pr = num(g("o_p").value), sc = num(g("o_s").value), rv = parseInt(g("o_r").value, 10), link = (g("o_link").value || "").trim();
+    it.opts.push({ id: "o-" + uid(), naam: n, prijs: pr !== null ? Math.max(0, pr) : 0, score: sc !== null ? Math.max(0, Math.min(5, sc)) : 0, reviews: isFinite(rv) ? Math.max(0, rv) : 0, ann: g("o_a").value, recent: g("o_rc").checked, cc: g("o_cc").checked, lic: g("o_l") ? g("o_l").checked : false, link: /^https?:\/\//.test(link) ? link.slice(0, 400) : "", notitie: (g("o_note").value || "").trim().slice(0, 300) });
+    if (it.status === "open") it.status = "vergelijk"; save(); render(); }
   if (id === "pvform") { e.preventDefault(); const x = v("pv_t").slice(0, 80); if (x && !S.packTpl.vast.includes(x)) S.packTpl.vast.push(x); save(); render(); }
   if (id === "tnew") { e.preventDefault(); const n = v("tn_n").slice(0, 40); if (!n) return; const t = { id: "t-" + uid(), naam: n, cats: [] }; S.packTpl.tpls.push(t); save(); render(); }
   if (id.startsWith("tf-")) { e.preventDefault(); const tid = id.slice(3), t = S.packTpl.tpls.find(q => q.id === tid); if (!t) return; const cat = v("tfc-" + tid).slice(0, 60) || t.naam, it = v("tfi-" + tid).slice(0, 80); if (!it) return;
@@ -1260,6 +1311,154 @@ document.addEventListener("input", e => {
   const val = num(e.target.value), o = $(id === "vc1" ? "vc2" : "vc1"); if (!k || val === null) { o.value = ""; return; }
   o.value = money(id === "vc1" ? val / k : val * k);
 });
+
+/* ================= v15: automodus, boekplan met vergelijken, reisgegevens overzetten, terugblik ================= */
+/* ---------- boekplan: volgorde van boeken, met per onderdeel aanbieders vergelijken ---------- */
+const PLAN_STATUS = { open: "Nog doen", vergelijk: "Aan het vergelijken", geboekt: "Geboekt" };
+const PERU_PLAN = [
+  { id: "p-salkantay", t: "Salkantay-trek (5 dagen) met Machu Picchu", type: "tour", lic: false,
+    uitleg: "Eerst, want de trek bepaalt jullie Machu Picchu-dag. Vraag per aanbieder: zijn het Machu Picchu-kaartje, de trein terug en de bus naar de ingang inbegrepen? Welk circuit krijgen jullie? Kunnen ze Route 1-A (Machu Picchu-berg) of 3-A (Huayna Picchu) erbij boeken? Geef paspoortnaam en -nummer precies door: de kaartjes staan op naam." },
+  { id: "p-mpberg", t: "Machu Picchu: bergroute (1-A Machu Picchu-berg of 3-A Huayna Picchu)", type: "ticket", off: true,
+    uitleg: "Zit de bergroute niet in het trekpakket? Koop hem zelf op tuboleto.cultura.pe, de officiële site van het ministerie van Cultuur, zodra de trekdatum vastligt. Route 1-A gaat naar het hoogste punt (3.082 m) en heeft ingangen om 7:00 en 9:00. Let op: elke route is een apart kaartje op naam." },
+  { id: "p-manu", t: "Manu-tour", type: "tour", uitleg: "Manu-tours vertrekken op vaste dagen in kleine groepen. Leg de data vast zodra de trek rond is, want die twee moeten op elkaar aansluiten." },
+  { id: "p-vervoer", t: "Vervoer tussen de steden (bussen, eventueel een binnenlandse vlucht)", type: "bus", uitleg: "Boek zodra het schema vastligt. Vergelijk vooral veiligheid en comfort (ligstoelen bij nachtbussen), niet alleen de prijs." },
+  { id: "p-special", t: "Bijzondere overnachtingen", type: "hotel", uitleg: "De paar echt speciale nachten (bijvoorbeeld een lodge of de oase van Huacachina) raken het eerst vol. Kies bij voorkeur gratis annuleren." },
+  { id: "p-tours", t: "Dagtours: Colca, Humantay, mountainbike Moray–Maras", type: "tour", uitleg: "Kan vaak ook ter plekke, maar vergelijk vooraf, dan weet je wat een eerlijke prijs is." },
+  { id: "p-hotels", t: "Overige hotels", type: "hotel", uitleg: "Als laatste, met gratis annuleren. Dan kun je nog schuiven als het schema verandert." }
+];
+const DREMPEL_DEF = { score: 4.5, reviews: 100, recent: true, cc: true, ann: true };
+const ANN = { gratis: "Gratis annuleren", deels: "Deels terug", geen: "Geen geld terug" };
+let planOpen = null, planEdit = null, planArm = null;
+function optCheck(it, o) {
+  const d = S.drempel, why = [];
+  if (!(+o.score >= d.score)) why.push(`score onder ${String(d.score).replace(".", ",")}`);
+  if (!(+o.reviews >= d.reviews)) why.push(`minder dan ${d.reviews} reviews`);
+  if (d.recent && !o.recent) why.push("geen recente reviews");
+  if (d.cc && !o.cc) why.push("geen creditcard");
+  if (d.ann && o.ann === "geen") why.push("geen geld terug bij annuleren");
+  if (it.lic && !o.lic) why.push("geen vergunning");
+  return why;
+}
+function bestOpt(it) {
+  const ok = (it.opts || []).filter(o => !optCheck(it, o).length && +o.prijs > 0);
+  return ok.sort((a, b) => +a.prijs - +b.prijs)[0] || null;
+}
+const nextPlan = () => (S.trip.plan || []).find(p => p.status !== "geboekt");
+function tripPlan() {
+  const plan = S.trip.plan, d = S.drempel, nx = nextPlan(), nDone = plan.filter(p => p.status === "geboekt").length;
+  const optCard = (it, o, best) => { const why = optCheck(it, o), isBest = best && best.id === o.id, chosen = it.keuze === o.id;
+    return `<div class="optcard ${isBest ? "best" : ""} ${why.length ? "weak" : ""}"><div class="row" style="justify-content:space-between;flex-wrap:nowrap;align-items:flex-start"><div><b>${esc(o.naam)}</b>${isBest ? ` <span class="tag3">beste keus</span>` : ""}${chosen ? ` <span class="tag3">gekozen</span>` : ""}
+      <div class="small muted">${o.prijs ? `€ ${money(+o.prijs)}` : "geen prijs"} · ${o.score ? String(o.score).replace(".", ",") + " ★" : "geen score"} · ${o.reviews || 0} reviews · ${ANN[o.ann] || "annuleren onbekend"}</div></div>
+      <button class="mini" data-rz="odel|${esc(it.id)}|${esc(o.id)}" aria-label="${esc(o.naam)} verwijderen">✕</button></div>
+      <div class="small ${why.length ? "" : "okline"}">${why.length ? "Valt af: " + esc(why.join(", ")) : "Betrouwbaar genoeg ✓"}</div>
+      ${o.notitie ? `<div class="small">${esc(o.notitie)}</div>` : ""}
+      <div class="row" style="margin-top:8px">${o.link && /^https?:\/\//.test(o.link) ? `<a class="btn" href="${esc(o.link)}" target="_blank" rel="noopener">Open site</a>` : ""}${it.status !== "geboekt" ? `<button class="btn" data-rz="okies|${esc(it.id)}|${esc(o.id)}">Deze boeken we</button>` : ""}</div></div>`; };
+  const item = (it, i) => { const open = planOpen === it.id, best = bestOpt(it), n = (it.opts || []).length;
+    return `<div class="card planitem ${it.status}"><div class="row" style="flex-wrap:nowrap;align-items:flex-start;gap:10px"><span class="pnum" aria-hidden="true">${it.status === "geboekt" ? "✓" : i + 1}</span>
+      <div style="flex:1"><b>${esc(it.t)}</b><div class="small muted">${PLAN_STATUS[it.status]}${n ? ` · ${n} ${n === 1 ? "aanbieder" : "aanbieders"}` : ""}${best && it.status !== "geboekt" ? ` · beste keus: ${esc(best.naam)} (€ ${money(+best.prijs)})` : ""}${it.status === "geboekt" && it.keuze ? ` · ${esc(((it.opts || []).find(o => o.id === it.keuze) || {}).naam || "")}` : ""}</div></div>
+      <div class="pmove"><button class="mini" data-rz="pup|${esc(it.id)}" aria-label="Eerder boeken" ${i ? "" : "disabled"}>↑</button><button class="mini" data-rz="pdown|${esc(it.id)}" aria-label="Later boeken" ${i < plan.length - 1 ? "" : "disabled"}>↓</button></div></div>
+      ${it.uitleg ? `<p class="small" style="margin:8px 0 0">${esc(it.uitleg)}</p>` : ""}
+      ${it.off ? `<p class="small" style="margin:6px 0 0"><b>Officieel kanaal:</b> <a href="https://tuboleto.cultura.pe" target="_blank" rel="noopener">tuboleto.cultura.pe</a></p>` : ""}
+      <div class="row" style="margin-top:10px"><button class="btn" data-rz="popen|${esc(it.id)}" aria-expanded="${open}">${open ? "Sluit vergelijking" : n ? "Vergelijken" : "Aanbieders vergelijken"}</button>${it.status === "geboekt" ? `<button class="btn" data-rz="preopen|${esc(it.id)}">Toch weer open</button>` : `<button class="btn" data-rz="pdone|${esc(it.id)}">Al geboekt</button>`}</div>
+      ${open ? `<div class="optlist">${(it.opts || []).map(o => optCard(it, o, best)).join("") || `<p class="small muted">Nog geen aanbieders. Voeg er minstens drie toe.</p>`}
+        <details class="optform" ${n < 3 ? "open" : ""}><summary class="small"><b>+ Aanbieder toevoegen</b></summary><form id="of-${esc(it.id)}" class="form" data-pid="${esc(it.id)}">
+          <label>Naam<input id="o_n" required placeholder="Naam van de organisatie"></label>
+          <div class="two"><label>Totaalprijs (€, voor jullie samen)<input id="o_p" inputmode="decimal" placeholder="Bijv. 1240"></label><label>Reviewscore (0–5)<input id="o_s" inputmode="decimal" placeholder="Bijv. 4,8"></label></div>
+          <div class="two"><label>Aantal reviews<input id="o_r" inputmode="numeric" placeholder="Bijv. 850"></label><label>Annuleren<select id="o_a"><option value="gratis">Gratis annuleren</option><option value="deels">Deels terug</option><option value="geen">Geen geld terug</option></select></label></div>
+          <label class="row"><input type="checkbox" id="o_rc" checked> Recente reviews (afgelopen half jaar)</label>
+          <label class="row"><input type="checkbox" id="o_cc" checked> Betalen met creditcard kan</label>
+          ${it.lic ? `<label class="row"><input type="checkbox" id="o_l"> Heeft een officiële vergunning</label>` : ""}
+          <label>Link<input id="o_link" type="url" placeholder="https://"></label>
+          <label>Notitie<input id="o_note" placeholder="Wat zit erin, hoe snel reageerden ze?"></label>
+          <button class="big green" type="submit">Toevoegen</button></form></details>
+        <button class="mini" data-rz="pdel|${esc(it.id)}" style="margin-top:10px">${planArm === it.id ? "Zeker? Tik nog eens" : "Onderdeel verwijderen"}</button></div>` : ""}</div>`; };
+  return `<div class="explain">Boek van boven naar beneden: wat het eerst uitverkoopt staat bovenaan. Vergelijk per onderdeel minstens drie aanbieders. De app streept weg wat niet betrouwbaar genoeg is en wijst van de rest de goedkoopste aan.</div>
+  ${nx ? `<div class="card nextplan"><small>Nu als eerste boeken</small><b>${esc(nx.t)}</b><button class="btn" data-rz="popen|${esc(nx.id)}">Vergelijken</button></div>` : plan.length ? `<div class="card tip">Alles uit het boekplan is geboekt. 🎉</div>` : ""}
+  <details class="card"><summary><b>Wanneer is een aanbieder betrouwbaar genoeg?</b> <span class="small muted">(${String(d.score).replace(".", ",")}★, ${d.reviews}+ reviews${d.recent ? ", recent" : ""}${d.cc ? ", creditcard" : ""}${d.ann ? ", annuleren mogelijk" : ""})</span></summary>
+    <form id="drform" class="form" style="margin-top:10px"><div class="two"><label>Minimale score<input id="dr_s" inputmode="decimal" value="${String(d.score).replace(".", ",")}"></label><label>Minimaal aantal reviews<input id="dr_r" inputmode="numeric" value="${d.reviews}"></label></div>
+    <label class="row"><input type="checkbox" id="dr_rc" ${d.recent ? "checked" : ""}> Recente reviews verplicht</label>
+    <label class="row"><input type="checkbox" id="dr_cc" ${d.cc ? "checked" : ""}> Creditcard verplicht (geld terug bij problemen)</label>
+    <label class="row"><input type="checkbox" id="dr_an" ${d.ann ? "checked" : ""}> Afvallen als je bij annuleren niets terugkrijgt</label>
+    <button class="btn" type="submit">Opslaan</button></form>
+    <p class="small muted">Vaste regels: nooit vooruitbetalen per bankoverschrijving aan een onbekende partij. Kaartjes en treinen bij voorkeur via de officiële site. Een prijs ver onder de rest is een waarschuwing, geen koopje.</p></details>
+  <div class="card"><div class="row" style="justify-content:space-between"><b>Boekplan</b><span class="small muted">${nDone} van ${plan.length} geboekt</span></div><div class="bar" style="margin-top:8px"><span style="width:${Math.round(nDone / Math.max(1, plan.length) * 100)}%"></span></div></div>
+  ${plan.map(item).join("")}
+  <details class="card"><summary><b>+ Onderdeel toevoegen</b></summary><form id="pnew" class="form"><label>Wat moet er geboekt worden?<input id="pn_t" required placeholder="Bijv. Ballonvaart"></label>
+    <label>Soort<select id="pn_type">${Object.entries(TYPES).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select></label>
+    <label class="row"><input type="checkbox" id="pn_l"> Aanbieder moet een officiële vergunning hebben</label><button class="btn" type="submit">Toevoegen</button></form></details>`;
+}
+
+/* ---------- automodus ---------- */
+function applyAuto() { const h = document.documentElement; if (S.auto) h.dataset.theme = "dark"; else if (h.dataset.theme === "dark") delete h.dataset.theme; h.classList.toggle("auto", !!S.auto); }
+const AUTO_GAMES = [["lm", "🎧", "Luistermoorden", "De telefoon leest de zaak voor, jullie denken na"], ["wb", "❓", "Wat ben ik?", "Vijf hints, wie raadt het eerst"], ["av", "🧭", "Kies je eigen avontuur", "Een moordverhaal waarin jullie kiezen"], ["hk", "🧠", "Hersenkrakers", "Raadsels en logica, voorgelezen"]];
+function openAuto() { R = { kind: "auto" }; openStage(); autoShow(); }
+function autoShow() {
+  stage.innerHTML = `<div class="stagetop"><button class="x" data-act="close" aria-label="Terug">${BACKI}</button><b style="flex:1">Automodus</b></div><div class="qwrap">
+    <button class="autotoggle ${S.auto ? "on" : ""}" data-rz="atog" aria-pressed="${!!S.auto}">${S.auto ? "Automodus staat aan: donker scherm, grote tekst" : "Zet automodus aan: donker scherm, grote tekst"}</button>
+    <p class="small muted" style="margin:0">Alles wordt voorgelezen. Kijk tussendoor naar buiten, niet naar het scherm. Wie rijdt, raakt de telefoon niet aan.</p>
+    <div class="autogrid">${AUTO_GAMES.map(([id, ic, t, d]) => `<button class="autotile" data-rz="amyst|${id}"><span aria-hidden="true">${ic}</span><b>${t}</b><small>${d}</small></button>`).join("")}
+      <button class="autotile" data-rz="arit"><span aria-hidden="true">🚗</span><b>Spot het onderweg</b><small>Bingo met wat je buiten ziet</small></button></div>
+    <details class="card"><summary><b>Tips tegen wagenziek worden</b></summary><ul class="small" style="padding-left:18px;margin:8px 0 0">
+      <li>Zit voorin en kijk zoveel mogelijk naar de horizon. Laat de telefoon voorlezen in plaats van zelf te lezen.</li>
+      <li>Frisse lucht, licht eten en elke 1,5 à 2 uur een korte pauze.</li>
+      <li>iPhone: zet <b>bewegingssignalen voor voertuigen</b> (Vehicle Motion Cues) aan via Instellingen › Toegankelijkheid › Beweging, of via het bedieningspaneel. Bewegende stipjes aan de rand van het scherm laten je ogen zien wat je lichaam voelt. Werkt boven elke app, ook deze.</li>
+      <li>Een middel tegen reisziekte van de drogist of apotheek werkt het best als je het ruim voor vertrek inneemt. Veel maken suf: nooit voor wie rijdt.</li></ul></details></div>`;
+}
+
+/* ---------- terugblik: diavoorstelling uit het dagboek ---------- */
+let tbTimer = null;
+function openTb(id) {
+  const r = S.trips.find(t => t.id === id) || curRec(); storeTrip();
+  const jr = (S.tripData[r.id] || {}).journal || {}, slides = [];
+  daysOfRec(r).forEach((d, i) => { const j = jr[d.date]; if (j && (j.hl || j.txt || j.eten || j.stars || (j.ph || []).length)) slides.push({ d, i, j }); });
+  R = { kind: "tb", r, slides, k: 0, play: true }; openStage(); tbShow(); tbRun();
+}
+function tbRun() { clearInterval(tbTimer); tbTimer = setInterval(() => { if (!R || R.kind !== "tb" || stage.hidden) { clearInterval(tbTimer); return; } if (!R.play) return; if (R.k < R.slides.length) { R.k++; tbShow(); } else { R.play = false; tbShow(); } }, 7000); }
+function tbShow() {
+  const r = R.r, pk = pkFor(r), n = R.slides.length, top = `<div class="stagetop"><button class="x" data-act="close" aria-label="Terug">${BACKI}</button><b style="flex:1">${esc(pk.vlag)} ${esc(r.naam)}</b>${n ? `<span class="small muted">${Math.min(R.k + 1, n + 1)} / ${n + 1}</span>` : ""}</div>`;
+  if (!n) { stage.innerHTML = `${top}<div class="qwrap"><div class="mycard"><h2 class="display">Nog geen herinneringen</h2><p>De terugblik maakt een diavoorstelling van het dagboek: per dag een foto, het mooiste moment en wat jullie aten. Vul onderweg elke avond even het dagboek in.</p></div></div>`; return; }
+  const ctl = `<div class="tbctl"><button class="btn" data-rz="tbprev" aria-label="Vorige" ${R.k ? "" : "disabled"}>◀</button><button class="btn" data-rz="tbplay">${R.play ? "⏸ Pauze" : "▶ Afspelen"}</button><button class="btn" data-rz="tbnext" aria-label="Volgende" ${R.k < n ? "" : "disabled"}>▶</button></div>`;
+  if (R.k >= n) { const js = R.slides.map(s => s.j), st = js.filter(j => j.stars), best = R.slides.filter(s => s.j.stars).sort((a, b) => b.j.stars - a.j.stars)[0], ph = js.reduce((x, j) => x + (j.ph || []).length, 0);
+    stage.innerHTML = `${top}<div class="qwrap"><div class="mycard tbend"><h2 class="display">Wat een reis!</h2><p><b>${n}</b> dagen in het dagboek · <b>${ph}</b> foto's${st.length ? ` · gemiddeld <b>${String(Math.round(st.reduce((x, j) => x + j.stars, 0) / st.length * 10) / 10).replace(".", ",")}</b> ★` : ""}</p>${best ? `<p>Hoogst gewaardeerde dag: <b>dag ${best.i + 1}${best.d.place ? `, ${esc(best.d.place)}` : ""}</b>${best.j.hl ? `: ${esc(best.j.hl)}` : ""}</p>` : ""}</div>${ctl}<button class="big purple" data-rz="tbagain">Nog een keer</button></div>`; return; }
+  const s = R.slides[R.k], j = s.j, phs = j.ph || [];
+  stage.innerHTML = `${top}<div class="qwrap tbslide">${phs.length ? `<div class="ph tbph" data-key="${esc(phs[0])}"><img alt="Foto van dag ${s.i + 1}"></div>` : ""}
+    <div class="mycard"><small class="muted">Dag ${s.i + 1} · ${esc(fmtDate(s.d.date, { weekday: "long", day: "numeric", month: "long" }))}${s.d.place ? ` · ${esc(s.d.place)}` : ""}</small>
+    ${j.hl ? `<h2 class="display tbhl">${esc(j.hl)}</h2>` : ""}${j.stars ? `<div class="tbstars" aria-label="${j.stars} sterren">${"★".repeat(j.stars)}</div>` : ""}${j.eten ? `<p><b>Gegeten:</b> ${esc(j.eten)}</p>` : ""}${j.txt ? `<p class="tbtxt">${esc(j.txt.length > 320 ? j.txt.slice(0, 317) + "…" : j.txt)}</p>` : ""}</div>
+    ${phs.length > 1 ? `<div class="tbthumbs">${phs.slice(1, 4).map(k => `<div class="ph" data-key="${esc(k)}"><img alt=""></div>`).join("")}</div>` : ""}${ctl}</div>`;
+  loadPhotos();
+}
+
+/* ---------- reisgegevens samenvoegen (zonder foto's) ---------- */
+const byId = (a, b, fn) => { const m = new Map((a || []).map(x => [x.id, x])); (b || []).forEach(x => { if (!x || !x.id) return; m.set(x.id, m.has(x.id) ? fn(m.get(x.id), x) : x); }); return [...m.values()]; };
+function mergeTD(a, b) {
+  const t = JSON.parse(JSON.stringify(a)), u = b || {}, ta = t.trip, tb = u.trip || {};
+  const dm = new Map((ta.days || []).map(d => [d.date, d])); (tb.days || []).forEach(d => { if (d && d.date) dm.set(d.date, dm.has(d.date) ? pgMerge(dm.get(d.date), d) : d); });
+  ta.days = [...dm.values()].sort((x, y) => x.date < y.date ? -1 : 1);
+  ta.bookings = byId(ta.bookings, tb.bookings, (x, y) => pgMerge(x, y));
+  ta.custom = byId(ta.custom, tb.custom, x => x);
+  ta.done = pgMerge(ta.done || {}, tb.done || {}); ta.packs = pgMerge(ta.packs || {}, tb.packs || {});
+  ta.extraPack = [...new Set([...(ta.extraPack || []), ...(tb.extraPack || [])])];
+  const rank = { open: 0, vergelijk: 1, geboekt: 2 };
+  ta.plan = byId(ta.plan, tb.plan, (x, y) => Object.assign({}, x, { status: rank[y.status] > rank[x.status] ? y.status : x.status, keuze: x.keuze || y.keuze, opts: byId(x.opts, y.opts, (p, q) => pgMerge(p, q)) }));
+  Object.entries(u.journal || {}).forEach(([k, j]) => { const jb = Object.assign({}, j); delete jb.ph; t.journal[k] = t.journal[k] ? Object.assign(pgMerge(t.journal[k], jb), { ph: t.journal[k].ph || [] }) : Object.assign(jb, { ph: [] }); });
+  t.taste = pgMerge(t.taste || {}, u.taste || {}); t.tasteOwn = pgMerge(t.tasteOwn || [], u.tasteOwn || []); t.tasks = pgMerge(t.tasks || {}, u.tasks || {}); t.nood = pgMerge(t.nood || {}, u.nood || {});
+  t.packSel = [...new Set([...(t.packSel || []), ...(u.packSel || [])])];
+  return t;
+}
+function tripExportObj() {
+  storeTrip(); const td = {};
+  Object.entries(S.tripData).forEach(([id, d]) => { const c = JSON.parse(JSON.stringify(d)); Object.values(c.journal || {}).forEach(j => { delete j.ph; }); delete c.bingo; delete c.rit; td[id] = c; });
+  return { trips: S.trips, tripData: td, pakketten: S.pakketten, packTpl: S.packTpl };
+}
+function tripImportObj(r) {
+  if (!r || !Array.isArray(r.trips)) return;
+  storeTrip();
+  Object.entries(r.pakketten || {}).forEach(([k, p]) => { if (!S.pakketten[k]) S.pakketten[k] = p; });
+  r.trips.forEach(t => { if (!t || !t.id || !/^\d{4}-\d{2}-\d{2}$/.test(t.depart)) return; const mine = S.trips.find(x => x.id === t.id); if (!mine) S.trips.push(t); else if (!mine.eigen && t.eigen) mine.eigen = t.eigen; });
+  Object.entries(r.tripData || {}).forEach(([id, d]) => { if (!d || !d.trip) return; S.tripData[id] = S.tripData[id] ? mergeTD(S.tripData[id], d) : Object.assign(d, { journal: Object.fromEntries(Object.entries(d.journal || {}).map(([k, j]) => [k, Object.assign(j, { ph: [] })])) }); });
+  if (r.packTpl) { S.packTpl.vast = [...new Set([...S.packTpl.vast, ...(r.packTpl.vast || [])])]; S.packTpl.tpls = byId(S.packTpl.tpls, r.packTpl.tpls, (x, y) => { const o = JSON.parse(JSON.stringify(x)); (y.cats || []).forEach(c => { const m = o.cats.find(q => q.cat === c.cat); if (m) m.items = [...new Set([...m.items, ...c.items])]; else o.cats.push(c); }); return o; }); }
+  S.curTrip = null;
+}
 
 /* ---------- REIS: spiekbrief, schema, boekingen, checklist, paklijst ---------- */
 function normalize() {
@@ -1365,11 +1564,11 @@ function checkStats() {
 }
 function viewReis() {
   const today = dayKey(), toGo = daysBetween(today, S.depart), during = toGo <= 0 && S.trip.days.length && today <= S.trip.days[S.trip.days.length - 1].date;
-  const tabs = [["schema", "Schema"], ...(PK().plekken.length ? [["kaart", "Kaart"]] : []), ["dagboek", "Dagboek"], ["proef", "Proeflijst"], ["boek", "Geboekt"], ["check", "Checklist"], ["pak", "Paklijst"], ["nood", "Nood"], ["delen", "Delen"]];
+  const tabs = [["schema", "Schema"], ...(PK().plekken.length ? [["kaart", "Kaart"]] : []), ["dagboek", "Dagboek"], ["proef", "Proeflijst"], ["plan", "Boekplan"], ["boek", "Geboekt"], ["check", "Checklist"], ["pak", "Paklijst"], ["nood", "Nood"], ["delen", "Delen"]];
   if (!tabs.some(t => t[0] === tripSub)) tripSub = null;
   tripSub = tripSub || (during ? "schema" : "check");
   const cs = checkStats(), past = dayKey() > tripEnd();
-  const body = { schema: tripSchema, kaart: tripKaart, dagboek: tripDagboek, proef: tripProef, boek: tripBoek, check: tripCheck, pak: tripPak, nood: tripNood, delen: tripDelen }[tripSub]();
+  const body = { schema: tripSchema, kaart: tripKaart, dagboek: tripDagboek, proef: tripProef, plan: tripPlan, boek: tripBoek, check: tripCheck, pak: tripPak, nood: tripNood, delen: tripDelen }[tripSub]();
   return `<section class="hero lite" style="background:var(--teal)"><div class="herorow"><div><div class="sub">${past ? "Reis van " + esc(fmtDate(S.depart, { month: "long", year: "numeric" })) : toGo > 0 ? `Nog ${toGo} dagen` : PK().taal === "es" ? "¡Buen viaje!" : "Goede reis!"}</div><h1>${esc(PK().vlag)} ${esc(curRec().naam)}</h1>
     <div class="stats"><span class="pill">${I.plane}${fmtDate(S.depart, { day: "numeric", month: "long" })}</span><span class="pill">${cs.done}/${cs.all} geregeld</span><span class="pill">${S.trip.bookings.length} geboekt</span><button class="pill pillbtn" data-rz="trips">Mijn reizen ›</button></div></div></div></section><div class="stripe"></div>${pinBanner()}
   <div class="subtabs">${tabs.map(t => `<button class="${tripSub === t[0] ? "on" : ""}" data-tsub="${t[0]}">${t[1]}</button>`).join("")}</div>
@@ -1693,7 +1892,7 @@ function tripDagboek() {
   const days = tripDays(), today = tripToday();
   const filled = days.filter(d => { const j = S.journal[d.date]; return j && (j.hl || j.txt || j.eten || j.stars || (j.ph || []).length); }).length;
   return `${iosTip()}<div class="explain">Schrijf elke avond een paar regels: het mooiste moment, wat jullie aten, een cijfer en wat foto's. Later maakt het spel <b>Weet je nog?</b> hier vragen van. Alles blijft op deze telefoon en wordt automatisch bewaard. ${filled ? `Al ${filled} ${filled === 1 ? "dag" : "dagen"} beschreven.` : ""}</div>
-  <div class="row" style="margin:10px 0"><button class="btn" data-act4="jexport">Download dagboek met foto's</button><button class="btn" data-act4="jcopy">Kopieer de tekst</button></div><div id="jmsg" class="small muted"></div>
+  <div class="row" style="margin:10px 0"><button class="btn" data-rz="tb|${esc(curRec().id)}">▶ Terugblik afspelen</button><button class="btn" data-act4="jexport">Download dagboek met foto's</button><button class="btn" data-act4="jcopy">Kopieer de tekst</button></div><div id="jmsg" class="small muted"></div>
   ${days.map((d, i) => { const j = S.journal[d.date] || {}; const open = d.date === today || j.hl || j.txt || j.eten;
     return `<details class="card jcard" ${open ? "open" : ""} id="j-${d.date}"><summary><div><div class="dnum">Dag ${i + 1} · ${esc(fmtDate(d.date))}</div><b>${esc(d.title || d.place || "Reisdag")}</b></div><span class="jstars-mini">${"★".repeat(j.stars || 0)}</span></summary>
       <div class="jstars" role="group" aria-label="Cijfer voor deze dag">${[1, 2, 3, 4, 5].map(n => `<button class="${(j.stars || 0) >= n ? "on" : ""}" data-jstar="${d.date}|${n}" aria-label="${n} sterren">★</button>`).join("")}</div>
@@ -2697,6 +2896,7 @@ function mystBlock() {
   return `<section class="mykamer" id="sp-myst" aria-labelledby="myh"><div class="myhead"><span class="myicon" aria-hidden="true">🕵️</span><div><h2 id="myh">Mysteriekamer</h2><p>Duistere raadsels en moordzaken om samen op te lossen. Ideaal voor lange autoritten: één leest voor, samen raden jullie.</p></div></div>
   <div class="mytiles">${MYGAMES.map((g, i) => myTile(g, i === 0)).join("")}</div>
   <h3 class="mysub">🚗 Voor in de auto: één rijdt, één leest voor</h3>
+  <button class="autoentry" data-rz="auto"><b>Automodus</b><span>Alles voorgelezen, donker scherm en tips tegen wagenziekte</span></button>
   <div class="mytiles">${MYAUTO.map((g, i) => myTile(g, i === 0)).join("")}</div>
   <button class="mysync" data-view="me" data-jumpme="pgcard">📱 Spelen jullie op twee telefoons? Zet je voortgang over</button></section>`;
 }
